@@ -11,6 +11,17 @@ groomTestList() {
 	echo $(echo "${1}" | sed -e '/^\($\|#\)/d' -e 's/ /\\s/g' | tr '\n' '|' | sed -e 's/|$//')
 }
 
+relaxedServiceNameValidationActive() {
+  local kubeconfig="${KUBECONFIG:-${HOME}/ovn.conf}"
+  local probe_service="1ovn-relaxed-svc-probe"
+  kubectl --kubeconfig="${kubeconfig}" -n default delete service "${probe_service}" --ignore-not-found=true >/dev/null 2>&1 || true
+  if kubectl --kubeconfig="${kubeconfig}" -n default create service clusterip "${probe_service}" --tcp=80:80 >/dev/null 2>&1; then
+    kubectl --kubeconfig="${kubeconfig}" -n default delete service "${probe_service}" --ignore-not-found=true >/dev/null 2>&1 || true
+    return 0
+  fi
+  return 1
+}
+
 SKIPPED_TESTS="
 # PERFORMANCE, DISRUPTIVE, OR UNRELATED TESTS: NOT WANTED FOR CI
 \[Feature:Networking-Performance\]
@@ -160,6 +171,16 @@ if [ "$ADVERTISE_DEFAULT_NETWORK" == true ]; then
   SKIPPED_TESTS=$SKIPPED_TESTS$RA_SKIPPED_TESTS
 fi
 
+RELAXED_SERVICE_NAME_VALIDATION_DNS_TEST="
+\[sig-network\].*DNS.*should work with a service name that starts with a digit.*\[FeatureGate:RelaxedServiceNameValidation\] \[Beta\]
+"
+
+if relaxedServiceNameValidationActive; then
+	echo "RelaxedServiceNameValidation is active"
+else
+	echo "RelaxedServiceNameValidation not active; skipping digit-prefixed Service DNS test"
+	SKIPPED_TESTS=$SKIPPED_TESTS$RELAXED_SERVICE_NAME_VALIDATION_DNS_TEST
+fi
 SKIPPED_TESTS="$(groomTestList "${SKIPPED_TESTS}")"
 
 # if we set PARALLEL=true, skip serial test
