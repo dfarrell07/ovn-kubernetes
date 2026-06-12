@@ -12,7 +12,6 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	metaapplyv1 "k8s.io/client-go/applyconfigurations/meta/v1"
 	"k8s.io/klog/v2"
-	"k8s.io/utils/ptr"
 	anpapiapply "sigs.k8s.io/network-policy-api/pkg/client/applyconfiguration/apis/v1alpha1"
 )
 
@@ -127,13 +126,11 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		newCondition = *existingCondition
 	}
 	newConditionApply := &metaapplyv1.ConditionApplyConfiguration{
-		Type:    &newCondition.Type,
-		Status:  &newCondition.Status,
-		Reason:  &newCondition.Reason,
-		Message: &newCondition.Message,
-	}
-	if existingCondition == nil || existingCondition.Status != newCondition.Status {
-		newConditionApply.LastTransitionTime = ptr.To(metav1.NewTime(time.Now()))
+		Type:               &newCondition.Type,
+		Status:             &newCondition.Status,
+		LastTransitionTime: &newCondition.LastTransitionTime,
+		Reason:             &newCondition.Reason,
+		Message:            &newCondition.Message,
 	}
 	applyObj := anpapiapply.AdminNetworkPolicy(anpName).
 		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(newConditionApply))
@@ -203,13 +200,11 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		newCondition = *existingCondition
 	}
 	newConditionApply := &metaapplyv1.ConditionApplyConfiguration{
-		Type:    &newCondition.Type,
-		Status:  &newCondition.Status,
-		Reason:  &newCondition.Reason,
-		Message: &newCondition.Message,
-	}
-	if existingCondition == nil || existingCondition.Status != newCondition.Status {
-		newConditionApply.LastTransitionTime = ptr.To(metav1.NewTime(time.Now()))
+		Type:               &newCondition.Type,
+		Status:             &newCondition.Status,
+		LastTransitionTime: &newCondition.LastTransitionTime,
+		Reason:             &newCondition.Reason,
+		Message:            &newCondition.Message,
 	}
 	applyObj := anpapiapply.BaselineAdminNetworkPolicy(banpName).
 		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(newConditionApply))
