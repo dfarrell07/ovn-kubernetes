@@ -10,7 +10,9 @@ import (
 
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	metaapplyv1 "k8s.io/client-go/applyconfigurations/meta/v1"
 	"k8s.io/klog/v2"
+	"k8s.io/utils/ptr"
 	anpapiapply "sigs.k8s.io/network-policy-api/pkg/client/applyconfiguration/apis/v1alpha1"
 )
 
@@ -124,8 +126,17 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
+	newConditionApply := &metaapplyv1.ConditionApplyConfiguration{
+		Type:    &newCondition.Type,
+		Status:  &newCondition.Status,
+		Reason:  &newCondition.Reason,
+		Message: &newCondition.Message,
+	}
+	if existingCondition == nil || existingCondition.Status != newCondition.Status {
+		newConditionApply.LastTransitionTime = ptr.To(metav1.NewTime(time.Now()))
+	}
 	applyObj := anpapiapply.AdminNetworkPolicy(anpName).
-		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(newCondition))
+		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(newConditionApply))
 	_, err = c.anpClientSet.PolicyV1alpha1().AdminNetworkPolicies().
 		ApplyStatus(context.TODO(), applyObj, metav1.ApplyOptions{FieldManager: c.zone, Force: true})
 	if err == nil {
@@ -191,8 +202,17 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
+	newConditionApply := &metaapplyv1.ConditionApplyConfiguration{
+		Type:    &newCondition.Type,
+		Status:  &newCondition.Status,
+		Reason:  &newCondition.Reason,
+		Message: &newCondition.Message,
+	}
+	if existingCondition == nil || existingCondition.Status != newCondition.Status {
+		newConditionApply.LastTransitionTime = ptr.To(metav1.NewTime(time.Now()))
+	}
 	applyObj := anpapiapply.BaselineAdminNetworkPolicy(banpName).
-		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(newCondition))
+		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(newConditionApply))
 	_, err = c.anpClientSet.PolicyV1alpha1().BaselineAdminNetworkPolicies().
 		ApplyStatus(context.TODO(), applyObj, metav1.ApplyOptions{FieldManager: c.zone, Force: true})
 	if err == nil {

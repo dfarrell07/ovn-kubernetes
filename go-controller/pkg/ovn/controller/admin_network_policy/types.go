@@ -436,6 +436,38 @@ func newBaselineAdminNetworkPolicyIngressRule(raw anpapi.BaselineAdminNetworkPol
 	return banpRule, nil
 }
 
+func newBaselineAdminNetworkPolicyEgressPeer(raw anpapi.BaselineAdminNetworkPolicyEgressPeer) (*adminNetworkPolicyPeer, error) {
+	var anpPeer *adminNetworkPolicyPeer
+	if raw.Namespaces != nil || raw.Pods != nil {
+		return newAdminNetworkPolicyPeer(raw.Namespaces, raw.Pods)
+	} else if raw.Nodes != nil {
+		peerNodeSelector, err := metav1.LabelSelectorAsSelector(raw.Nodes)
+		if err != nil {
+			return nil, err
+		}
+		if !peerNodeSelector.Empty() {
+			anpPeer = &adminNetworkPolicyPeer{
+				namespaceSelector: labels.Nothing(),
+				podSelector:       labels.Nothing(),
+				nodeSelector:      peerNodeSelector,
+			}
+		} else {
+			anpPeer = &adminNetworkPolicyPeer{
+				namespaceSelector: labels.Nothing(),
+				podSelector:       labels.Nothing(),
+				nodeSelector:      labels.Everything(),
+			}
+		}
+	} else if len(raw.Networks) > 0 {
+		anpPeer = &adminNetworkPolicyPeer{
+			namespaceSelector: labels.Nothing(),
+			podSelector:       labels.Nothing(),
+			nodeSelector:      labels.Nothing(),
+		}
+	}
+	return anpPeer, nil
+}
+
 // newBaselineAdminNetworkPolicyEgressRule takes the provided BANP API Egress Rule and creates a new corresponding
 // gressRule cache object for that Rule.
 func newBaselineAdminNetworkPolicyEgressRule(raw anpapi.BaselineAdminNetworkPolicyEgressRule, index, priority int32) (*gressRule, error) {
@@ -451,7 +483,7 @@ func newBaselineAdminNetworkPolicyEgressRule(raw anpapi.BaselineAdminNetworkPoli
 		peerAddresses: sets.New[string](),
 	}
 	for _, peer := range raw.To {
-		banpPeer, err := newAdminNetworkPolicyEgressPeer(peer)
+		banpPeer, err := newBaselineAdminNetworkPolicyEgressPeer(peer)
 		if err != nil {
 			return nil, err
 		}
