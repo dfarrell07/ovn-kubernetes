@@ -19,6 +19,7 @@ func conditionToApplyConfig(c metav1.Condition) *applymetav1.ConditionApplyConfi
 	return applymetav1.Condition().
 		WithType(c.Type).
 		WithStatus(c.Status).
+		WithObservedGeneration(c.ObservedGeneration).
 		WithReason(c.Reason).
 		WithMessage(c.Message).
 		WithLastTransitionTime(c.LastTransitionTime)
