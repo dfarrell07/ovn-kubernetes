@@ -10,6 +10,7 @@ import (
 
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	metaapplyv1 "k8s.io/client-go/applyconfigurations/meta/v1"
 	"k8s.io/klog/v2"
 	anpapiapply "sigs.k8s.io/network-policy-api/pkg/client/applyconfiguration/apis/v1alpha1"
 )
@@ -124,8 +125,15 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
+	applyCondition := &metaapplyv1.ConditionApplyConfiguration{
+		Type:               &newCondition.Type,
+		Status:             &newCondition.Status,
+		LastTransitionTime: &newCondition.LastTransitionTime,
+		Reason:             &newCondition.Reason,
+		Message:            &newCondition.Message,
+	}
 	applyObj := anpapiapply.AdminNetworkPolicy(anpName).
-		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(newCondition))
+		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(applyCondition))
 	_, err = c.anpClientSet.PolicyV1alpha1().AdminNetworkPolicies().
 		ApplyStatus(context.TODO(), applyObj, metav1.ApplyOptions{FieldManager: c.zone, Force: true})
 	if err == nil {
@@ -191,8 +199,15 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
+	applyCondition := &metaapplyv1.ConditionApplyConfiguration{
+		Type:               &newCondition.Type,
+		Status:             &newCondition.Status,
+		LastTransitionTime: &newCondition.LastTransitionTime,
+		Reason:             &newCondition.Reason,
+		Message:            &newCondition.Message,
+	}
 	applyObj := anpapiapply.BaselineAdminNetworkPolicy(banpName).
-		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(newCondition))
+		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(applyCondition))
 	_, err = c.anpClientSet.PolicyV1alpha1().BaselineAdminNetworkPolicies().
 		ApplyStatus(context.TODO(), applyObj, metav1.ApplyOptions{FieldManager: c.zone, Force: true})
 	if err == nil {
