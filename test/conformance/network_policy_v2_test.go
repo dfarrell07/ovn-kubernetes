@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"gopkg.in/yaml.v3"
+
 	"k8s.io/apimachinery/pkg/util/sets"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/tools/clientcmd"
@@ -44,7 +45,7 @@ func TestNetworkPolicyV2Conformance(t *testing.T) {
 	if err != nil {
 		t.Fatalf("error when creating Kubernetes ClientSet: %v", err)
 	}
-	err = netpolv1alpha1.AddToScheme(client.Scheme())
+	err = netpolv1alpha1.Install(client.Scheme())
 	if err != nil {
 		t.Fatalf("Error initializing API scheme: %v", err)
 	}
@@ -53,8 +54,7 @@ func TestNetworkPolicyV2Conformance(t *testing.T) {
 	// Depending on the tests some of them take longer and end up timing
 	// out on context, let's bump the GetTimeout to 300 seconds here.
 	profiles := sets.Set[suite.ConformanceProfileName]{}
-	profiles.Insert(suite.ConformanceProfileName(suite.SupportAdminNetworkPolicy))
-	profiles.Insert(suite.ConformanceProfileName(suite.SupportBaselineAdminNetworkPolicy))
+	profiles.Insert(suite.CNPConformanceProfileName)
 	cSuite, err := suite.NewConformanceProfileTestSuite(
 		suite.ConformanceProfileOptions{
 			Options: suite.Options{
@@ -64,10 +64,8 @@ func TestNetworkPolicyV2Conformance(t *testing.T) {
 				Debug:                showDebug,
 				CleanupBaseResources: shouldCleanup,
 				SupportedFeatures: sets.New(
-					suite.SupportAdminNetworkPolicyEgressNodePeers,
-					suite.SupportBaselineAdminNetworkPolicyEgressNodePeers,
-					suite.SupportAdminNetworkPolicyNamedPorts,
-					suite.SupportBaselineAdminNetworkPolicyNamedPorts,
+					suite.SupportClusterNetworkPolicyEgressNodePeers,
+					suite.SupportClusterNetworkPolicyNamedPorts,
 				),
 				TimeoutConfig: netpolv1config.TimeoutConfig{GetTimeout: 300 * time.Second},
 				// Use fixed port range for host network pods.
