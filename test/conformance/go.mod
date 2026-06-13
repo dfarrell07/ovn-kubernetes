@@ -7,7 +7,7 @@ require (
 	k8s.io/apimachinery v0.36.1
 	k8s.io/client-go v0.36.1
 	sigs.k8s.io/controller-runtime v0.24.1
-	sigs.k8s.io/network-policy-api v0.1.9-0.20260225114943-e80807c44a00
+	sigs.k8s.io/network-policy-api v0.2.0
 )
 
 require (
