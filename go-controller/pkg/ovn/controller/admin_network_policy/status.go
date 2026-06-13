@@ -125,14 +125,13 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
-	applyCondition := &metaapplyv1.ConditionApplyConfiguration{
-		Type:               &newCondition.Type,
-		Status:             &newCondition.Status,
-		ObservedGeneration: &newCondition.ObservedGeneration,
-		LastTransitionTime: &newCondition.LastTransitionTime,
-		Reason:             &newCondition.Reason,
-		Message:            &newCondition.Message,
-	}
+	applyCondition := metaapplyv1.Condition().
+		WithType(newCondition.Type).
+		WithStatus(newCondition.Status).
+		WithObservedGeneration(newCondition.ObservedGeneration).
+		WithLastTransitionTime(newCondition.LastTransitionTime).
+		WithReason(newCondition.Reason).
+		WithMessage(newCondition.Message)
 	applyObj := anpapiapply.AdminNetworkPolicy(anpName).
 		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(applyCondition))
 	_, err = c.anpClientSet.PolicyV1alpha1().AdminNetworkPolicies().
@@ -200,14 +199,13 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
-	applyCondition := &metaapplyv1.ConditionApplyConfiguration{
-		Type:               &newCondition.Type,
-		Status:             &newCondition.Status,
-		ObservedGeneration: &newCondition.ObservedGeneration,
-		LastTransitionTime: &newCondition.LastTransitionTime,
-		Reason:             &newCondition.Reason,
-		Message:            &newCondition.Message,
-	}
+	applyCondition := metaapplyv1.Condition().
+		WithType(newCondition.Type).
+		WithStatus(newCondition.Status).
+		WithObservedGeneration(newCondition.ObservedGeneration).
+		WithLastTransitionTime(newCondition.LastTransitionTime).
+		WithReason(newCondition.Reason).
+		WithMessage(newCondition.Message)
 	applyObj := anpapiapply.BaselineAdminNetworkPolicy(banpName).
 		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(applyCondition))
 	_, err = c.anpClientSet.PolicyV1alpha1().BaselineAdminNetworkPolicies().
