@@ -128,6 +128,7 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 	conditionApply := metav1apply.Condition().
 		WithType(newCondition.Type).
 		WithStatus(newCondition.Status).
+		WithObservedGeneration(newCondition.ObservedGeneration).
 		WithLastTransitionTime(newCondition.LastTransitionTime).
 		WithReason(newCondition.Reason).
 		WithMessage(newCondition.Message)
@@ -201,6 +202,7 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 	conditionApply := metav1apply.Condition().
 		WithType(newCondition.Type).
 		WithStatus(newCondition.Status).
+		WithObservedGeneration(newCondition.ObservedGeneration).
 		WithLastTransitionTime(newCondition.LastTransitionTime).
 		WithReason(newCondition.Reason).
 		WithMessage(newCondition.Message)
