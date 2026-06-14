@@ -451,7 +451,12 @@ func newBaselineAdminNetworkPolicyEgressRule(raw anpapi.BaselineAdminNetworkPoli
 		peerAddresses: sets.New[string](),
 	}
 	for _, peer := range raw.To {
-		banpPeer, err := newAdminNetworkPolicyEgressPeer(peer)
+		banpPeer, err := newAdminNetworkPolicyEgressPeer(anpapi.AdminNetworkPolicyEgressPeer{
+			Namespaces: peer.Namespaces,
+			Pods:       peer.Pods,
+			Nodes:      peer.Nodes,
+			Networks:   peer.Networks,
+		})
 		if err != nil {
 			return nil, err
 		}
