@@ -575,8 +575,7 @@ fi
 		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkStatusPredicate func(nadapi.NetworkStatus) bool, expectedCount int) []string {
 			GinkgoHelper()
 			step := by(vmi.Name, "Wait for virt-launcher network-status IPs")
-			var ips []string
-			Eventually(func() ([]string, error) {
+			fetchLauncherIPs := func() ([]string, error) {
 				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
 					LabelSelector: fmt.Sprintf("vm.kubevirt.io/name=%s", vmi.Name),
 				})
@@ -600,37 +599,13 @@ fi
 					}
 				}
 				return nil, fmt.Errorf("no running virt-launcher pod found for VMI %s", vmi.Name)
-			}).
+			}
+			Eventually(fetchLauncherIPs).
 				WithTimeout(30*time.Second).
 				WithPolling(time.Second).
 				Should(HaveLen(expectedCount), step)
-			launcherIPs, err := func() ([]string, error) {
-				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
-					LabelSelector: fmt.Sprintf("vm.kubevirt.io/name=%s", vmi.Name),
-				})
-				if err != nil {
-					return nil, err
-				}
-				for _, pod := range pods.Items {
-					if pod.Status.Phase != corev1.PodRunning {
-						continue
-					}
-					netStatuses, err := podNetworkStatus(&pod, networkStatusPredicate)
-					if err != nil {
-						return nil, err
-					}
-					if len(netStatuses) > 0 {
-						var result []string
-						for _, ns := range netStatuses {
-							result = append(result, ns.IPs...)
-						}
-						return result, nil
-					}
-				}
-				return nil, fmt.Errorf("no running virt-launcher pod found for VMI %s", vmi.Name)
-			}()
+			ips, err := fetchLauncherIPs()
 			Expect(err).NotTo(HaveOccurred())
-			ips = launcherIPs
 			return ips
 		}
 
