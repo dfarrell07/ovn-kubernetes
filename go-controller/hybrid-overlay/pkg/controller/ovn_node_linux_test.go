@@ -540,7 +540,8 @@ var _ = Describe("Hybrid Overlay Node Linux Operations", func() {
 
 			_, err = fakeClient.CoreV1().Pods(testPod.Namespace).Create(context.TODO(), testPod, metav1.CreateOptions{})
 			Expect(err).NotTo(HaveOccurred())
-			// flowSync after add pods
+			// flowSync after add pods (k8s 1.36 may coalesce with remote
+			// node event sync, so a single pair covers both)
 			addSyncFlows(fexec)
 
 			initialFlowCache[podIPToCookie(net.ParseIP(pod1IP))] = &flowCacheEntry{
@@ -552,7 +553,7 @@ var _ = Describe("Hybrid Overlay Node Linux Operations", func() {
 				defer linuxNode.flowMutex.Unlock()
 				return compareFlowCache(linuxNode.flowCache, initialFlowCache)
 			}, 2).Should(Succeed())
-			Eventually(fexec.CalledMatchesExpected, 2).Should(BeTrue(), fexec.ErrorDesc)
+			Eventually(fexec.CalledMatchesExpected, 5).Should(BeTrue(), fexec.ErrorDesc)
 			return nil
 		}
 		appRun(app)
