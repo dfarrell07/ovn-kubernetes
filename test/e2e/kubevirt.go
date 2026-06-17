@@ -979,6 +979,36 @@ fi
 			return addresses
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkStatusPredicate func(nadapi.NetworkStatus) bool, expectedNumberOfIPs int) []string {
+			GinkgoHelper()
+			var resultIPs []string
+			step := by(vmi.Name, "Wait for virt-launcher pod network-status IPs")
+			Eventually(func(g Gomega) {
+				podList, err := fr.ClientSet.CoreV1().Pods(namespace).List(context.TODO(), metav1.ListOptions{
+					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
+				})
+				g.Expect(err).NotTo(HaveOccurred())
+				g.Expect(podList.Items).NotTo(BeEmpty(), "no virt-launcher pod found for VMI %s", vmi.Name)
+				var pod *corev1.Pod
+				for i := range podList.Items {
+					if podList.Items[i].Status.Phase == corev1.PodRunning {
+						pod = &podList.Items[i]
+						break
+					}
+				}
+				g.Expect(pod).NotTo(BeNil(), "no running virt-launcher pod found for VMI %s", vmi.Name)
+				networkStatuses, err := podNetworkStatus(pod, networkStatusPredicate)
+				g.Expect(err).NotTo(HaveOccurred())
+				g.Expect(networkStatuses).To(HaveLen(1))
+				resultIPs = networkStatuses[0].IPs
+				g.Expect(resultIPs).To(HaveLen(expectedNumberOfIPs))
+			}).
+				WithTimeout(30 * time.Second).
+				WithPolling(time.Second).
+				Should(Succeed(), step)
+			return resultIPs
+		}
+
 		generateVMI = func(labels map[string]string, annotations map[string]string, nodeSelector map[string]string, networkSource kubevirtv1.NetworkSource, cloudInitVolumeSource kubevirtv1.VolumeSource, image string) *kubevirtv1.VirtualMachineInstance {
 			return &kubevirtv1.VirtualMachineInstance{
 				ObjectMeta: metav1.ObjectMeta{
@@ -2039,10 +2069,28 @@ ip route add %[3]s via %[4]s
 
 			// expect 2 addresses on dual-stack deployments; 1 on single-stack
 			step = by(vmi.Name, "Wait for addresses at the virtual machine")
-			expectedNumberOfAddresses := len(dualCIDRs)
-			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			expectedAllocatedAddressCount := len(dualCIDRs)
+			expectedStatusAddressCount := expectedAllocatedAddressCount
+			if td.role != udnv1.NetworkRolePrimary {
+				expectedStatusAddressCount = 0
+				for _, cidr := range dualCIDRs {
+					ip, _, _ := net.ParseCIDR(string(cidr))
+					if ip != nil && ip.To4() != nil {
+						expectedStatusAddressCount++
+					}
+				}
+			}
+			expectedNumberOfAddresses := expectedStatusAddressCount
+			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedStatusAddressCount)
 			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
-				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
+				if td.role != udnv1.NetworkRolePrimary {
+					allocatedAddresses := virtLauncherNetworkStatusIPs(vmi,
+						podNetworkStatusByNetConfigPredicate(namespace, cudn.Name, strings.ToLower(string(td.role))),
+						expectedAllocatedAddressCount)
+					Expect(allocatedAddresses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
+				} else {
+					Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
+				}
 			}
 			if vmi.Spec.Domain.Devices.Interfaces[0].MacAddress != "" {
 				Expect(vmi.Spec.Domain.Devices.Interfaces[0].MacAddress).To(Equal(vmi.Status.Interfaces[0].MAC), "expected mac address should be consistent with the static MAC")
