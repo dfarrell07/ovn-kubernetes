@@ -574,6 +574,36 @@ fi
 			return ips
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkStatusPredicate func(nadapi.NetworkStatus) bool, expectedNumberOfIPs int) []string {
+			GinkgoHelper()
+			var ips []string
+			Eventually(func() ([]string, error) {
+				podList, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
+					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
+					FieldSelector: "status.phase=Running",
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(podList.Items) == 0 {
+					return nil, fmt.Errorf("no running virt-launcher pod found for VMI %s", vmi.Name)
+				}
+				networkStatuses, err := podNetworkStatus(&podList.Items[0], networkStatusPredicate)
+				if err != nil {
+					return nil, err
+				}
+				if len(networkStatuses) == 0 {
+					return nil, fmt.Errorf("no matching network status found")
+				}
+				ips = networkStatuses[0].IPs
+				return ips, nil
+			}).
+				WithTimeout(30 * time.Second).
+				WithPolling(time.Second).
+				Should(HaveLen(expectedNumberOfIPs))
+			return ips
+		}
+
 		checkConnectivity = func(vmName string, endpoints []*net.TCPConn, stage string) {
 			GinkgoHelper()
 			by(vmName, "Check connectivity "+stage)
@@ -2049,7 +2079,14 @@ ip route add %[3]s via %[4]s
 			}
 			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
 			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
-				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
+				if td.role != udnv1.NetworkRolePrimary {
+					allocatedAddresses := virtLauncherNetworkStatusIPs(vmi,
+						podNetworkStatusByNetConfigPredicate(namespace, cudn.Name, strings.ToLower(string(td.role))),
+						len(dualCIDRs))
+					Expect(allocatedAddresses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "allocated addresses from virt-launcher should be consistent with the static IPs")
+				} else {
+					Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
+				}
 			}
 			if vmi.Spec.Domain.Devices.Interfaces[0].MacAddress != "" {
 				Expect(vmi.Spec.Domain.Devices.Interfaces[0].MacAddress).To(Equal(vmi.Status.Interfaces[0].MAC), "expected mac address should be consistent with the static MAC")
