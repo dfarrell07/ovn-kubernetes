@@ -574,7 +574,7 @@ fi
 
 		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkPredicate func(nadapi.NetworkStatus) bool, expectedCount int) []string {
 			GinkgoHelper()
-			var ips []string
+			var lastIPs []string
 			Eventually(func() ([]string, error) {
 				podList, err := clientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
 					LabelSelector: labels.SelectorFromSet(labels.Set{"vm.kubevirt.io/name": vmi.Name}).String(),
@@ -593,27 +593,13 @@ fi
 				if len(statuses) == 0 {
 					return nil, fmt.Errorf("no matching network-status entry found")
 				}
-				return statuses[0].IPs, nil
+				lastIPs = statuses[0].IPs
+				return lastIPs, nil
 			}).
 				WithTimeout(30 * time.Second).
 				WithPolling(time.Second).
 				Should(HaveLen(expectedCount))
-			ips, err := func() ([]string, error) {
-				podList, err := clientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
-					LabelSelector: labels.SelectorFromSet(labels.Set{"vm.kubevirt.io/name": vmi.Name}).String(),
-					FieldSelector: "status.phase=Running",
-				})
-				if err != nil {
-					return nil, err
-				}
-				statuses, err := podNetworkStatus(&podList.Items[0], networkPredicate)
-				if err != nil {
-					return nil, err
-				}
-				return statuses[0].IPs, nil
-			}()
-			Expect(err).NotTo(HaveOccurred())
-			return ips
+			return lastIPs
 		}
 
 		checkConnectivity = func(vmName string, endpoints []*net.TCPConn, stage string) {
