@@ -18,7 +18,7 @@ function gocmd {
 
 # Disable WatchListClient feature gate for tests.
 # Fake clientsets from third-party libraries don't yet support WatchList semantics
-# introduced in K8s 1.35, causing informers to hang waiting for bookmark events.
+# introduced in K8s 1.36, causing informers to hang waiting for bookmark events.
 # See: https://github.com/kubernetes/kubernetes/issues/135895
 export KUBE_FEATURE_WatchListClient=false
 
