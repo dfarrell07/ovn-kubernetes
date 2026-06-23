@@ -590,28 +590,14 @@ fi
 					if err != nil || len(statuses) == 0 {
 						continue
 					}
-					return statuses[0].IPs, nil
+					ips = statuses[0].IPs
+					return ips, nil
 				}
 				return nil, fmt.Errorf("no running virt-launcher pod found for VMI %s", vmi.Name)
 			}).
 				WithTimeout(30 * time.Second).
 				WithPolling(time.Second).
 				Should(HaveLen(expectedCount))
-			podList, err := fr.ClientSet.CoreV1().Pods(namespace).List(context.TODO(), metav1.ListOptions{
-				LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
-			})
-			Expect(err).NotTo(HaveOccurred())
-			for i := range podList.Items {
-				if podList.Items[i].Status.Phase != corev1.PodRunning {
-					continue
-				}
-				statuses, err := podNetworkStatus(&podList.Items[i], networkStatusPredicate)
-				Expect(err).NotTo(HaveOccurred())
-				if len(statuses) > 0 {
-					ips = statuses[0].IPs
-					break
-				}
-			}
 			return ips
 		}
 
