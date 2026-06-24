@@ -574,6 +574,45 @@ fi
 			return ips
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkStatusPredicate func(nadapi.NetworkStatus) bool, expectedNumberOfIPs int) []string {
+			GinkgoHelper()
+			var ips []string
+			Eventually(func() ([]string, error) {
+				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.Background(), metav1.ListOptions{
+					LabelSelector: fmt.Sprintf("vm.kubevirt.io/name=%s", vmi.Name),
+					FieldSelector: "status.phase=Running",
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(pods.Items) == 0 {
+					return nil, fmt.Errorf("no running virt-launcher pod found for VMI %s", vmi.Name)
+				}
+				networkStatuses, err := podNetworkStatus(&pods.Items[0], networkStatusPredicate)
+				if err != nil {
+					return nil, err
+				}
+				if len(networkStatuses) == 0 {
+					return nil, fmt.Errorf("no matching network status found in virt-launcher pod")
+				}
+				return networkStatuses[0].IPs, nil
+			}).
+				WithTimeout(30 * time.Second).
+				WithPolling(time.Second).
+				Should(HaveLen(expectedNumberOfIPs))
+			finalPods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.Background(), metav1.ListOptions{
+				LabelSelector: fmt.Sprintf("vm.kubevirt.io/name=%s", vmi.Name),
+				FieldSelector: "status.phase=Running",
+			})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(finalPods.Items).NotTo(BeEmpty())
+			networkStatuses, err := podNetworkStatus(&finalPods.Items[0], networkStatusPredicate)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(networkStatuses).NotTo(BeEmpty())
+			ips = networkStatuses[0].IPs
+			return ips
+		}
+
 		checkConnectivity = func(vmName string, endpoints []*net.TCPConn, stage string) {
 			GinkgoHelper()
 			by(vmName, "Check connectivity "+stage)
@@ -2042,13 +2081,27 @@ ip route add %[3]s via %[4]s
 			// so the VMI status will only report IPv4 addresses.
 			// For primary UDNs, expect dual-stack (2 addresses); for
 			// secondaries, expect IPv4 only (1 address).
+			// However, OVN allocates both IPv4 and IPv6 for secondaries.
+			// The virt-launcher pod's network-status annotation has the
+			// full allocation, so verify that separately for secondaries.
 			step = by(vmi.Name, "Wait for addresses at the virtual machine")
-			expectedNumberOfAddresses := len(dualCIDRs)
+			expectedAllocatedAddressCount := len(dualCIDRs)
+			expectedStatusAddressCount := len(dualCIDRs)
 			if td.role != udnv1.NetworkRolePrimary {
-				expectedNumberOfAddresses = 1
+				expectedStatusAddressCount = 1
 			}
-			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
-			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
+			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedStatusAddressCount)
+			if td.role != udnv1.NetworkRolePrimary {
+				allocatedAddresses := virtLauncherNetworkStatusIPs(vmi,
+					podNetworkStatusByNetConfigPredicate(namespace, cudn.Name, strings.ToLower(string(td.role))),
+					expectedAllocatedAddressCount)
+				Expect(allocatedAddresses).To(HaveLen(expectedAllocatedAddressCount),
+					"virt-launcher should have full dual-stack allocation for secondary network")
+				if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
+					Expect(allocatedAddresses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)),
+						"allocated addresses should be consistent with the static IPs")
+				}
+			} else if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
 				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
 			}
 			if vmi.Spec.Domain.Devices.Interfaces[0].MacAddress != "" {
