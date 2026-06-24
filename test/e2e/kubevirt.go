@@ -574,6 +574,45 @@ fi
 			return ips
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkStatusPredicate func(nadapi.NetworkStatus) bool, expectedCount int) []string {
+			GinkgoHelper()
+			var ips []string
+			Eventually(func() ([]string, error) {
+				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
+					LabelSelector: fmt.Sprintf("vm.kubevirt.io/name=%s", vmi.Name),
+					FieldSelector: "status.phase=Running",
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(pods.Items) == 0 {
+					return nil, fmt.Errorf("no running virt-launcher pod found for VMI %s", vmi.Name)
+				}
+				networkStatuses, err := podNetworkStatus(&pods.Items[0], networkStatusPredicate)
+				if err != nil {
+					return nil, err
+				}
+				if len(networkStatuses) == 0 {
+					return nil, fmt.Errorf("no matching network status found")
+				}
+				return networkStatuses[0].IPs, nil
+			}).
+				WithTimeout(30 * time.Second).
+				WithPolling(time.Second).
+				Should(HaveLen(expectedCount))
+			pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
+				LabelSelector: fmt.Sprintf("vm.kubevirt.io/name=%s", vmi.Name),
+				FieldSelector: "status.phase=Running",
+			})
+			Expect(err).NotTo(HaveOccurred())
+			networkStatuses, err := podNetworkStatus(&pods.Items[0], networkStatusPredicate)
+			Expect(err).NotTo(HaveOccurred())
+			for _, ip := range networkStatuses[0].IPs {
+				ips = append(ips, ip)
+			}
+			return ips
+		}
+
 		checkConnectivity = func(vmName string, endpoints []*net.TCPConn, stage string) {
 			GinkgoHelper()
 			by(vmName, "Check connectivity "+stage)
@@ -2043,11 +2082,19 @@ ip route add %[3]s via %[4]s
 			// For primary UDNs, expect dual-stack (2 addresses); for
 			// secondaries, expect IPv4 only (1 address).
 			step = by(vmi.Name, "Wait for addresses at the virtual machine")
-			expectedNumberOfAddresses := len(dualCIDRs)
+			expectedAllocatedAddressCount := len(dualCIDRs)
+			expectedStatusAddressCount := expectedAllocatedAddressCount
 			if td.role != udnv1.NetworkRolePrimary {
-				expectedNumberOfAddresses = 1
+				expectedStatusAddressCount = 1
 			}
-			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedStatusAddressCount)
+			if td.role != udnv1.NetworkRolePrimary && expectedAllocatedAddressCount > expectedStatusAddressCount {
+				allocatedIPs := virtLauncherNetworkStatusIPs(vmi,
+					podNetworkStatusByNetConfigPredicate(namespace, cudn.Name, strings.ToLower(string(td.role))),
+					expectedAllocatedAddressCount)
+				Expect(allocatedIPs).To(HaveLen(expectedAllocatedAddressCount),
+					"virt-launcher network-status should report full dual-stack allocation for secondary")
+			}
 			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
 				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
 			}
@@ -2125,7 +2172,7 @@ ip route add %[3]s via %[4]s
 			step = by(vmi.Name, fmt.Sprintf("Login to virtual machine after %s %s", td.resource.description, td.test.description))
 			Expect(virtClient.LoginToFedora(vmi, "fedora", "fedora")).To(Succeed(), step)
 
-			obtainedAddresses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			obtainedAddresses := virtualMachineAddressesFromStatus(vmi, expectedStatusAddressCount)
 
 			Expect(obtainedAddresses).To(Equal(expectedAddreses))
 			Eventually(kubevirt.RetrieveAllGlobalAddressesFromGuest).
