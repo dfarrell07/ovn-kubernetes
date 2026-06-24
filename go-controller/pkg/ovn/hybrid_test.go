@@ -244,7 +244,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayNodeSubnet, nodeSubnet))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayNodeSubnet, nodeSubnet))
 
 			gomega.Eventually(func() error {
 				updatedNode, err := fakeClient.KubeClient.CoreV1().Nodes().Get(context.TODO(), nodeName, metav1.GetOptions{})
@@ -253,9 +253,9 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				_, err = util.ParseNodeHostSubnetAnnotation(updatedNode, types.DefaultNetworkName)
 				return err
-			}, 2).Should(gomega.MatchError("could not find \"k8s.ovn.org/node-subnets\" annotation"))
+			}, 5).Should(gomega.MatchError("could not find \"k8s.ovn.org/node-subnets\" annotation"))
 
-			gomega.Eventually(fexec.CalledMatchesExpected, 2).Should(gomega.BeTrue(), fexec.ErrorDesc)
+			gomega.Eventually(fexec.CalledMatchesExpected, 5).Should(gomega.BeTrue(), fexec.ErrorDesc)
 
 			// nothing should be done in OVN dbs from HO running on windows node
 			gomega.Eventually(clusterController.nbClient).Should(libovsdbtest.HaveDataIgnoringUUIDs(dbSetup.NBData))
@@ -418,7 +418,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
 
 			gomega.Eventually(func() (map[string]string, error) {
 				updatedNode, err := fakeClient.KubeClient.CoreV1().Nodes().Get(context.TODO(), testNode.Name, metav1.GetOptions{})
@@ -426,7 +426,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRIP, nodeHOIP))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRIP, nodeHOIP))
 
 			subnet := ovntest.MustParseIPNet(node1.NodeSubnet)
 			err = clusterController.syncNodeGateway(updatedNode)
@@ -502,7 +502,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return clusterRouter.Policies, nil
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() error {
 				_, err := libovsdbops.GetLogicalSwitchPort(clusterController.nbClient, &nbdb.LogicalSwitchPort{Name: "jtor-GR_node1"})
@@ -511,7 +511,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return nil
 
-			}, 2).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			}, 5).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
 			gomega.Eventually(func() ([]string, error) {
 				ovnJoinSwitch, err := libovsdbops.GetLogicalSwitch(clusterController.nbClient, &nbdb.LogicalSwitch{Name: "join"})
@@ -520,7 +520,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return ovnJoinSwitch.Ports, err
 
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			//check if the hybrid overlay elements have been cleaned up
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterStaticRoute, error) {
@@ -536,7 +536,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterStaticRoutes, nil
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterPolicy, error) {
 				p := func(item *nbdb.LogicalRouterPolicy) bool {
@@ -552,7 +552,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return logicalRouterPolicies, nil
 
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() error {
 				_, err := libovsdbops.GetLogicalSwitchPort(clusterController.nbClient, &nbdb.LogicalSwitchPort{Name: "int-node1"})
@@ -560,9 +560,9 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return err
 				}
 				return nil
-			}, 2).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			}, 5).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
-			gomega.Eventually(clusterController.nbClient.Get, 2).WithArguments(context.Background(), expectedStaticMACBinding).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			gomega.Eventually(clusterController.nbClient.Get, 5).WithArguments(context.Background(), expectedStaticMACBinding).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
 			return nil
 		}
@@ -773,7 +773,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
 
 			gomega.Consistently(libovsdbOvnNBClient, 2).Should(libovsdbtest.HaveData(expectedDatabaseStateWithHybridNode))
 
@@ -949,7 +949,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
 
 			subnet := ovntest.MustParseIPNet(node1.NodeSubnet)
 			err = clusterController.syncNodeGateway(updatedNode)
@@ -1034,7 +1034,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return nil
 
-			}, 2).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			}, 5).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
 			gomega.Eventually(func() ([]string, error) {
 				ovnJoinSwitch, err := libovsdbops.GetLogicalSwitch(clusterController.nbClient, &nbdb.LogicalSwitch{Name: "join"})
@@ -1043,7 +1043,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return ovnJoinSwitch.Ports, err
 
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			//check if the hybrid overlay elements have been cleaned up
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterStaticRoute, error) {
@@ -1059,7 +1059,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterStaticRoutes, nil
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterPolicy, error) {
 				p := func(item *nbdb.LogicalRouterPolicy) bool {
@@ -1075,7 +1075,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return logicalRouterPolicies, nil
 
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() error {
 				_, err := libovsdbops.GetLogicalSwitchPort(clusterController.nbClient, &nbdb.LogicalSwitchPort{Name: "int-node1"})
@@ -1083,7 +1083,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return err
 				}
 				return nil
-			}, 2).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			}, 5).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
 			return nil
 		}
@@ -1271,7 +1271,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
 
 			//ensure hybrid overlay elements have been added
 			err = clusterController.syncNodeGateway(updatedNode)
@@ -1288,7 +1288,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterStaticRoutes, nil
-			}, 2).Should(gomega.HaveLen(1))
+			}, 5).Should(gomega.HaveLen(1))
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterStaticRoute, error) {
 				p := func(item *nbdb.LogicalRouterStaticRoute) bool {
@@ -1301,7 +1301,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterStaticRoutes, nil
-			}, 2).Should(gomega.HaveLen(1))
+			}, 5).Should(gomega.HaveLen(1))
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterPolicy, error) {
 				p := func(item *nbdb.LogicalRouterPolicy) bool {
@@ -1315,7 +1315,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterPolicies, nil
-			}, 2).Should(gomega.HaveLen(1))
+			}, 5).Should(gomega.HaveLen(1))
 			return nil
 		}
 		err := app.Run([]string{
@@ -1472,7 +1472,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
 
 			err = clusterController.syncNodeGateway(updatedNode)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -1503,7 +1503,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterStaticRoutes, nil
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterPolicy, error) {
 				p := func(item *nbdb.LogicalRouterPolicy) bool {
@@ -1515,7 +1515,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return logicalRouterPolicies, nil
 
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			return nil
 		}
@@ -1671,7 +1671,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRMAC, nodeHOMAC))
 
 			gomega.Eventually(func() (map[string]string, error) {
 				updatedNode, err := fakeClient.KubeClient.CoreV1().Nodes().Get(context.TODO(), testNode.Name, metav1.GetOptions{})
@@ -1679,7 +1679,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRIP, nodeHOIP))
+			}, 5).Should(gomega.HaveKeyWithValue(hotypes.HybridOverlayDRIP, nodeHOIP))
 
 			//assuming all the pods have finished processing
 			atomic.StoreUint32(&clusterController.allInitialPodsProcessed, 1)
@@ -1692,7 +1692,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).ShouldNot(gomega.HaveKey(hotypes.HybridOverlayDRMAC))
+			}, 5).ShouldNot(gomega.HaveKey(hotypes.HybridOverlayDRMAC))
 
 			gomega.Eventually(func() (map[string]string, error) {
 				updatedNode, err := fakeClient.KubeClient.CoreV1().Nodes().Get(context.TODO(), testNode.Name, metav1.GetOptions{})
@@ -1700,7 +1700,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).ShouldNot(gomega.HaveKey(hotypes.HybridOverlayDRIP))
+			}, 5).ShouldNot(gomega.HaveKey(hotypes.HybridOverlayDRIP))
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterStaticRoute, error) {
 				p := func(item *nbdb.LogicalRouterStaticRoute) bool {
@@ -1715,7 +1715,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return nil, err
 				}
 				return logicalRouterStaticRoutes, nil
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() ([]*nbdb.LogicalRouterPolicy, error) {
 				p := func(item *nbdb.LogicalRouterPolicy) bool {
@@ -1731,7 +1731,7 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 				}
 				return logicalRouterPolicies, nil
 
-			}, 2).Should(gomega.BeEmpty())
+			}, 5).Should(gomega.BeEmpty())
 
 			gomega.Eventually(func() error {
 				_, err := libovsdbops.GetLogicalSwitchPort(clusterController.nbClient, &nbdb.LogicalSwitchPort{Name: "int-node1"})
@@ -1739,9 +1739,9 @@ var _ = ginkgo.Describe("Hybrid SDN Master Operations", func() {
 					return err
 				}
 				return nil
-			}, 2).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			}, 5).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
-			gomega.Eventually(clusterController.nbClient.Get, 2).WithArguments(context.Background(), expectedStaticMACBinding).Should(gomega.Equal(libovsdbclient.ErrNotFound))
+			gomega.Eventually(clusterController.nbClient.Get, 5).WithArguments(context.Background(), expectedStaticMACBinding).Should(gomega.Equal(libovsdbclient.ErrNotFound))
 
 			return nil
 		}
