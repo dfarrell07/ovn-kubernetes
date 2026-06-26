@@ -36,7 +36,7 @@ var _ = Describe("VTEPNotifier", func() {
 	)
 
 	BeforeEach(func() {
-		vtepClient = vtepv1fake.NewClientset()
+		vtepClient = vtepv1fake.NewSimpleClientset()
 
 		// enable features to make watch-factory start the VTEP informer
 		Expect(config.PrepareTestConfig()).To(Succeed())
@@ -49,8 +49,8 @@ var _ = Describe("VTEPNotifier", func() {
 		fakeClient := &util.OVNClusterManagerClientset{
 			KubeClient:                fake.NewClientset(),
 			NetworkAttchDefClient:     netv1fake.NewSimpleClientset(),
-			UserDefinedNetworkClient:  udnv1fake.NewClientset(),
-			RouteAdvertisementsClient: rafake.NewClientset(),
+			UserDefinedNetworkClient:  udnv1fake.NewSimpleClientset(),
+			RouteAdvertisementsClient: rafake.NewSimpleClientset(),
 			FRRClient:                 frrfake.NewSimpleClientset(),
 			VTEPClient:                vtepClient,
 		}

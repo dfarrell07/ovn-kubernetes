@@ -67,7 +67,7 @@ func (o *FakeOVNNode) Start(ctx *cli.Context, objects ...runtime.Object) {
 
 	o.fakeClient = &util.OVNNodeClientset{
 		KubeClient:             fake.NewClientset(v1Objects...),
-		EgressServiceClient:    egressservicefake.NewClientset(egressServiceObjects...),
+		EgressServiceClient:    egressservicefake.NewSimpleClientset(egressServiceObjects...),
 		AdminPolicyRouteClient: adminpolicybasedrouteclient.NewClientset(),
 		NetworkAttchDefClient:  nadfake.NewSimpleClientset(),
 	}

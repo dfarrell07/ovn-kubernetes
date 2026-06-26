@@ -804,19 +804,19 @@ var _ = Describe("EVPN node controller", func() {
 
 			node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: nodeName}}
 			kubeClient = fake.NewClientset(node)
-			vtepClient = vtepfake.NewClientset()
+			vtepClient = vtepfake.NewSimpleClientset()
 			ndm = &ndmmocks.Interface{}
 			am = &fakeAddressManager{}
 
 			var err error
 			wf, err = factory.NewNodeWatchFactory(&util.OVNNodeClientset{
 				KubeClient:                kubeClient,
-				EgressServiceClient:       egressservicefake.NewClientset(),
-				EgressIPClient:            egressipfake.NewClientset(),
-				AdminPolicyRouteClient:    adminpolicybasedroutefake.NewClientset(),
+				EgressServiceClient:       egressservicefake.NewSimpleClientset(),
+				EgressIPClient:            egressipfake.NewSimpleClientset(),
+				AdminPolicyRouteClient:    adminpolicybasedroutefake.NewSimpleClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
-				UserDefinedNetworkClient:  udnfake.NewClientset(),
-				RouteAdvertisementsClient: routeadvertisementsfake.NewClientset(),
+				UserDefinedNetworkClient:  udnfake.NewSimpleClientset(),
+				RouteAdvertisementsClient: routeadvertisementsfake.NewSimpleClientset(),
 				VTEPClient:                vtepClient,
 			}, nodeName)
 			Expect(err).NotTo(HaveOccurred())
