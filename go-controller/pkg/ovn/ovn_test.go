@@ -209,7 +209,7 @@ func (o *FakeOVN) start(objects ...runtime.Object) {
 		EgressFirewallClient:     egressfirewallfake.NewClientset(egressFirewallObjects...),
 		OCPNetworkClient:         ocpnetworkfake.NewClientset(dnsNameResolverObjects...),
 		EgressQoSClient:          egressqosfake.NewClientset(egressQoSObjects...),
-		MultiNetworkPolicyClient: mnpfake.NewClientset(multiNetworkPolicyObjects...),
+		MultiNetworkPolicyClient: mnpfake.NewSimpleClientset(multiNetworkPolicyObjects...),
 		EgressServiceClient:      egressservicefake.NewClientset(egressServiceObjects...),
 		AdminPolicyRouteClient:   adminpolicybasedroutefake.NewClientset(apbExternalRouteObjects...),
 		IPAMClaimsClient:         fakeipamclaimclient.NewSimpleClientset(ipamClaimObjects...),
