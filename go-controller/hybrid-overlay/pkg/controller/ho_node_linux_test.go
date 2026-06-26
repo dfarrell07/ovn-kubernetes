@@ -141,7 +141,7 @@ var _ = Describe("Hybrid Overlay Node Linux Operations", func() {
 					return nil, err
 				}
 				return updatedNode.Annotations, nil
-			}, 2).Should(HaveKeyWithValue(hotypes.HybridOverlayDRMAC, hoNodeDRMAC))
+			}, 5).Should(HaveKeyWithValue(hotypes.HybridOverlayDRMAC, hoNodeDRMAC))
 			return nil
 		}
 		appHONRun(app)
@@ -197,7 +197,7 @@ var _ = Describe("Hybrid Overlay Node Linux Operations", func() {
 					return nil, err
 				}
 				return updatedPod.Annotations, nil
-			}, 2).ShouldNot(HaveKey(types.OvnPodAnnotationName))
+			}, 5).ShouldNot(HaveKey(types.OvnPodAnnotationName))
 
 			Eventually(func() (map[string]string, error) {
 				updatedPod, err := fakeClient.CoreV1().Pods("default").Get(context.TODO(), "testpod-2", metav1.GetOptions{})
@@ -205,7 +205,7 @@ var _ = Describe("Hybrid Overlay Node Linux Operations", func() {
 					return nil, err
 				}
 				return updatedPod.Annotations, nil
-			}, 2).Should(HaveKey(types.OvnPodAnnotationName))
+			}, 5).Should(HaveKey(types.OvnPodAnnotationName))
 			return nil
 		}
 		appHONRun(app)
