@@ -111,23 +111,23 @@ func GetOVNClientset(objects ...runtime.Object) *OVNClientset {
 	populateTracker(nadClient, nads...)
 
 	return &OVNClientset{
-		KubeClient:                fake.NewSimpleClientset(v1Objects...),
+		KubeClient:                fake.NewClientset(v1Objects...),
 		ANPClient:                 anpfake.NewSimpleClientset(anpObjects...),
-		EgressIPClient:            egressipfake.NewSimpleClientset(egressIPObjects...),
-		EgressFirewallClient:      egressfirewallfake.NewSimpleClientset(egressFirewallObjects...),
-		CloudNetworkClient:        cloudservicefake.NewSimpleClientset(cloudObjects...),
-		EgressQoSClient:           egressqosfake.NewSimpleClientset(egressQoSObjects...),
+		EgressIPClient:            egressipfake.NewClientset(egressIPObjects...),
+		EgressFirewallClient:      egressfirewallfake.NewClientset(egressFirewallObjects...),
+		CloudNetworkClient:        cloudservicefake.NewClientset(cloudObjects...),
+		EgressQoSClient:           egressqosfake.NewClientset(egressQoSObjects...),
 		NetworkAttchDefClient:     nadClient,
 		MultiNetworkPolicyClient:  mnpfake.NewSimpleClientset(multiNetworkPolicyObjects...),
-		EgressServiceClient:       egressservicefake.NewSimpleClientset(egressServiceObjects...),
-		AdminPolicyRouteClient:    adminpolicybasedroutefake.NewSimpleClientset(apbExternalRouteObjects...),
-		OCPNetworkClient:          ocpnetworkclientfake.NewSimpleClientset(dnsNameResolverObjects...),
-		UserDefinedNetworkClient:  udnfake.NewSimpleClientset(udnObjects...),
-		RouteAdvertisementsClient: routeadvertisementsfake.NewSimpleClientset(raObjects...),
+		EgressServiceClient:       egressservicefake.NewClientset(egressServiceObjects...),
+		AdminPolicyRouteClient:    adminpolicybasedroutefake.NewClientset(apbExternalRouteObjects...),
+		OCPNetworkClient:          ocpnetworkclientfake.NewClientset(dnsNameResolverObjects...),
+		UserDefinedNetworkClient:  udnfake.NewClientset(udnObjects...),
+		RouteAdvertisementsClient: routeadvertisementsfake.NewClientset(raObjects...),
 		FRRClient:                 frrfake.NewSimpleClientset(frrObjects...),
-		NetworkQoSClient:          networkqosfake.NewSimpleClientset(networkQoSObjects...),
-		NetworkConnectClient:      networkconnectfake.NewSimpleClientset(networkConnectObjects...),
-		VTEPClient:                vtepfake.NewSimpleClientset(vtepObjects...),
+		NetworkQoSClient:          networkqosfake.NewClientset(networkQoSObjects...),
+		NetworkConnectClient:      networkconnectfake.NewClientset(networkConnectObjects...),
+		VTEPClient:                vtepfake.NewClientset(vtepObjects...),
 	}
 }
 

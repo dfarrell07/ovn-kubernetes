@@ -92,7 +92,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 			wf, err := factory.NewClusterManagerWatchFactory(fakeClient)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -110,7 +110,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 			wf, err := factory.NewClusterManagerWatchFactory(fakeClient)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -127,7 +127,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 
 			// Create RAs with both spec and status
@@ -249,7 +249,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 
 			wf, err = factory.NewClusterManagerWatchFactory(fakeClient)
@@ -360,7 +360,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 			wf, err := factory.NewClusterManagerWatchFactory(fakeClient)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -394,7 +394,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 			wf, err := factory.NewClusterManagerWatchFactory(fakeClient)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -420,7 +420,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 			wf, err := factory.NewClusterManagerWatchFactory(fakeClient)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())
@@ -485,7 +485,7 @@ var _ = ginkgo.Describe("No-Overlay Controller", func() {
 				KubeClient:                fake.NewClientset(),
 				NetworkAttchDefClient:     nadfake.NewSimpleClientset(),
 				RouteAdvertisementsClient: rafake.NewClientset(ra.RouteAdvertisements()),
-				FRRClient:                 frrfake.NewClientset(),
+				FRRClient:                 frrfake.NewSimpleClientset(),
 			}
 			wf, err := factory.NewClusterManagerWatchFactory(fakeClient)
 			gomega.Expect(err).NotTo(gomega.HaveOccurred())

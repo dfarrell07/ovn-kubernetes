@@ -51,7 +51,7 @@ var _ = Describe("VTEPNotifier", func() {
 			NetworkAttchDefClient:     netv1fake.NewSimpleClientset(),
 			UserDefinedNetworkClient:  udnv1fake.NewClientset(),
 			RouteAdvertisementsClient: rafake.NewClientset(),
-			FRRClient:                 frrfake.NewClientset(),
+			FRRClient:                 frrfake.NewSimpleClientset(),
 			VTEPClient:                vtepClient,
 		}
 		var err error

@@ -49,7 +49,7 @@ var _ = Describe("RouteAdvertisementsNotifier", func() {
 			NetworkAttchDefClient:     netv1fake.NewSimpleClientset(),
 			UserDefinedNetworkClient:  udnv1fake.NewClientset(),
 			RouteAdvertisementsClient: raClient,
-			FRRClient:                 frrfake.NewClientset(),
+			FRRClient:                 frrfake.NewSimpleClientset(),
 			VTEPClient:                vtepv1fake.NewClientset(),
 		}
 		var err error
