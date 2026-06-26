@@ -385,7 +385,7 @@ var _ = Describe("addressManager.updateOVNEncapIPAndReconnect", func() {
 		Expect(err).NotTo(HaveOccurred())
 		ovsClient = client
 		ovsCleanup = ctx
-		fakeClient := fake.NewSimpleClientset(&corev1.Node{
+		fakeClient := fake.NewClientset(&corev1.Node{
 			ObjectMeta: metav1.ObjectMeta{Name: harnessNodeName},
 		})
 		k := &kube.Kube{KClient: fakeClient}
@@ -759,7 +759,7 @@ func configureKubeOVNContext(nodeName string, useNetlink bool) *testCtx {
 	tc := &testCtx{
 		doneWg:      &sync.WaitGroup{},
 		stopCh:      make(chan struct{}),
-		fakeClient:  fake.NewSimpleClientset(node),
+		fakeClient:  fake.NewClientset(node),
 		mgmtPortIP4: ovntest.MustParseIPNet("10.1.1.2/24"),
 		mgmtPortIP6: ovntest.MustParseIPNet("2001:db8::1/64"),
 	}

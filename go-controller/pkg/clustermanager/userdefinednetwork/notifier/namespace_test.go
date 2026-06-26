@@ -34,7 +34,7 @@ var _ = Describe("NamespaceNotifier", func() {
 	)
 
 	BeforeEach(func() {
-		kubeClient = fake.NewSimpleClientset()
+		kubeClient = fake.NewClientset()
 
 		// enable features to make watch-factory start the namespace informer
 		Expect(config.PrepareTestConfig()).To(Succeed())
@@ -43,8 +43,8 @@ var _ = Describe("NamespaceNotifier", func() {
 		fakeClient := &util.OVNClusterManagerClientset{
 			KubeClient:               kubeClient,
 			NetworkAttchDefClient:    netv1fake.NewSimpleClientset(),
-			UserDefinedNetworkClient: udnv1fake.NewSimpleClientset(),
-			VTEPClient:               vtepv1fake.NewSimpleClientset(),
+			UserDefinedNetworkClient: udnv1fake.NewClientset(),
+			VTEPClient:               vtepv1fake.NewClientset(),
 		}
 		var err error
 		wf, err = factory.NewClusterManagerWatchFactory(fakeClient)

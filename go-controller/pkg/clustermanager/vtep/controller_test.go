@@ -132,7 +132,7 @@ var _ = ginkgo.Describe("VTEP Controller", func() {
 			}
 		}
 
-		fakeVTEP = vtepfake.NewSimpleClientset(vtepObjects...)
+		fakeVTEP = vtepfake.NewClientset(vtepObjects...)
 		ovntest.AddVTEPApplyReactor(fakeVTEP)
 		fakeRecorder = record.NewFakeRecorder(100)
 

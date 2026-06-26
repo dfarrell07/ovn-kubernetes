@@ -78,7 +78,7 @@ func checkOVSPortPodInfo(execMock *ovntest.FakeExec, vfRep string, exists bool, 
 }
 
 func newFakeKubeClientWithPod(pod *corev1.Pod) *fake.Clientset {
-	return fake.NewSimpleClientset(&corev1.PodList{Items: []corev1.Pod{*pod}})
+	return fake.NewClientset(&corev1.PodList{Items: []corev1.Pod{*pod}})
 }
 
 var _ = Describe("Node DPU tests", func() {
@@ -114,7 +114,7 @@ var _ = Describe("Node DPU tests", func() {
 		Expect(routeManager).NotTo(BeNil())
 
 		kubeMock = kubemocks.Interface{}
-		apbExternalRouteClient := adminpolicybasedrouteclient.NewSimpleClientset()
+		apbExternalRouteClient := adminpolicybasedrouteclient.NewClientset()
 		factoryMock = factorymocks.NodeWatchFactory{}
 		cnnci := newCommonNodeNetworkControllerInfo(nil, &kubeMock, apbExternalRouteClient, &factoryMock, nil, "", routeManager)
 		dnnc = newDefaultNodeNetworkController(cnnci, nil, nil, routeManager, nil, nil)

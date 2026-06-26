@@ -88,9 +88,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 
 	ginkgo.Context("Controller initialization", func() {
 		ginkgo.It("should create a new controller", func() {
-			fakeClient := fake.NewSimpleClientset()
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset()
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -121,9 +121,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 			node1 := createNode("node1", "10.0.0.1", "")
 			node2 := createNode("node2", "10.0.0.2", "")
 
-			fakeClient := fake.NewSimpleClientset(node1, node2)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1, node2)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -170,9 +170,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 			node1 := createNode("node1", "", "fd00::1")
 			node2 := createNode("node2", "", "fd00::2")
 
-			fakeClient := fake.NewSimpleClientset(node1, node2)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1, node2)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -208,9 +208,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 			node1 := createNode("node1", "10.0.0.1", "fd00::1")
 			node2 := createNode("node2", "10.0.0.2", "fd00::2")
 
-			fakeClient := fake.NewSimpleClientset(node1, node2)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1, node2)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -259,9 +259,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 				Spec: frrtypes.FRRConfigurationSpec{},
 			}
 
-			fakeClient := fake.NewSimpleClientset(node1)
-			frrFakeClient := frrfake.NewSimpleClientset(staleBaseConfig)
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1)
+			frrFakeClient := frrfake.NewClientset(staleBaseConfig)
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -300,9 +300,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 			node1 := createNode("node1", "10.0.0.1", "")
 			node2 := createNode("node2", "10.0.0.2", "")
 
-			fakeClient := fake.NewSimpleClientset(node1, node2)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1, node2)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -353,9 +353,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 			node1 := createNode("node1", "10.0.0.1", "")
 			node2 := createNode("node2", "10.0.0.2", "")
 
-			fakeClient := fake.NewSimpleClientset(node1, node2)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1, node2)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -403,9 +403,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 		ginkgo.It("should update base FRRConfiguration when a node IP changes", func() {
 			node1 := createNode("node1", "10.0.0.1", "")
 
-			fakeClient := fake.NewSimpleClientset(node1)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -468,9 +468,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 				},
 			}
 
-			fakeClient := fake.NewSimpleClientset()
-			frrFakeClient := frrfake.NewSimpleClientset(baseFRRConfig)
-			raFakeClient := rafake.NewSimpleClientset(managedRA)
+			fakeClient := fake.NewClientset()
+			frrFakeClient := frrfake.NewClientset(baseFRRConfig)
+			raFakeClient := rafake.NewClientset(managedRA)
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -506,9 +506,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 		})
 
 		ginkgo.It("should handle empty cluster (no nodes)", func() {
-			fakeClient := fake.NewSimpleClientset()
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset()
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -573,9 +573,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 
 			node1 := createNode("node1", "10.0.0.1", "")
 
-			fakeClient := fake.NewSimpleClientset(node1)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node1)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -605,9 +605,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 		var controller *Controller
 
 		ginkgo.BeforeEach(func() {
-			fakeClient := fake.NewSimpleClientset()
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset()
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -664,9 +664,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 		})
 
 		ginkgo.It("should create managed RouteAdvertisement on controller start", func() {
-			fakeClient := fake.NewSimpleClientset()
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset()
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -702,9 +702,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 
 		ginkgo.It("should recreate managed RouteAdvertisement when deleted", func() {
 			node := createNode("node1", "10.0.0.1", "")
-			fakeClient := fake.NewSimpleClientset(node)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -749,9 +749,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 
 		ginkgo.It("should repair managed RouteAdvertisement drift", func() {
 			node := createNode("node1", "10.0.0.1", "")
-			fakeClient := fake.NewSimpleClientset(node)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -799,9 +799,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 	ginkgo.Context("Base FRRConfiguration self-healing", func() {
 		ginkgo.It("should recreate base FRRConfiguration when deleted", func() {
 			node := createNode("node1", "10.0.0.1", "")
-			fakeClient := fake.NewSimpleClientset(node)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -846,9 +846,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 
 		ginkgo.It("should repair base FRRConfiguration drift", func() {
 			node := createNode("node1", "10.0.0.1", "")
-			fakeClient := fake.NewSimpleClientset(node)
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset(node)
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,
@@ -905,9 +905,9 @@ var _ = ginkgo.Describe("Managed BGP Controller", func() {
 		ginkgo.It("should build correct CUDN network selector", func() {
 			config.ManagedBGP.Topology = config.ManagedBGPTopologyFullMesh
 
-			fakeClient := fake.NewSimpleClientset()
-			frrFakeClient := frrfake.NewSimpleClientset()
-			raFakeClient := rafake.NewSimpleClientset()
+			fakeClient := fake.NewClientset()
+			frrFakeClient := frrfake.NewClientset()
+			raFakeClient := rafake.NewClientset()
 
 			wf, err := factory.NewClusterManagerWatchFactory(&util.OVNClusterManagerClientset{
 				KubeClient:                fakeClient,

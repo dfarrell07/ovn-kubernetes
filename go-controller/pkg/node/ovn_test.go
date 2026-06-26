@@ -66,9 +66,9 @@ func (o *FakeOVNNode) Start(ctx *cli.Context, objects ...runtime.Object) {
 	Expect(err).NotTo(HaveOccurred())
 
 	o.fakeClient = &util.OVNNodeClientset{
-		KubeClient:             fake.NewSimpleClientset(v1Objects...),
-		EgressServiceClient:    egressservicefake.NewSimpleClientset(egressServiceObjects...),
-		AdminPolicyRouteClient: adminpolicybasedrouteclient.NewSimpleClientset(),
+		KubeClient:             fake.NewClientset(v1Objects...),
+		EgressServiceClient:    egressservicefake.NewClientset(egressServiceObjects...),
+		AdminPolicyRouteClient: adminpolicybasedrouteclient.NewClientset(),
 		NetworkAttchDefClient:  nadfake.NewSimpleClientset(),
 	}
 	o.init(ctx.Context) // initializes the node

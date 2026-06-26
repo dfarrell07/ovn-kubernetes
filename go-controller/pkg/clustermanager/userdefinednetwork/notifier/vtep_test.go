@@ -36,7 +36,7 @@ var _ = Describe("VTEPNotifier", func() {
 	)
 
 	BeforeEach(func() {
-		vtepClient = vtepv1fake.NewSimpleClientset()
+		vtepClient = vtepv1fake.NewClientset()
 
 		// enable features to make watch-factory start the VTEP informer
 		Expect(config.PrepareTestConfig()).To(Succeed())
@@ -47,11 +47,11 @@ var _ = Describe("VTEPNotifier", func() {
 		// satisfy EVPN LGW restriction, otherwise no effect
 		config.Gateway.Mode = config.GatewayModeLocal
 		fakeClient := &util.OVNClusterManagerClientset{
-			KubeClient:                fake.NewSimpleClientset(),
+			KubeClient:                fake.NewClientset(),
 			NetworkAttchDefClient:     netv1fake.NewSimpleClientset(),
-			UserDefinedNetworkClient:  udnv1fake.NewSimpleClientset(),
-			RouteAdvertisementsClient: rafake.NewSimpleClientset(),
-			FRRClient:                 frrfake.NewSimpleClientset(),
+			UserDefinedNetworkClient:  udnv1fake.NewClientset(),
+			RouteAdvertisementsClient: rafake.NewClientset(),
+			FRRClient:                 frrfake.NewClientset(),
 			VTEPClient:                vtepClient,
 		}
 		var err error

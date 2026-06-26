@@ -80,7 +80,7 @@ var _ = Describe("Healthcheck tests", func() {
 		factoryMock = factoryMocks.NodeWatchFactory{}
 		v1Objects := []runtime.Object{}
 		fakeClient = &util.OVNClientset{
-			KubeClient: fake.NewSimpleClientset(v1Objects...),
+			KubeClient: fake.NewClientset(v1Objects...),
 		}
 	})
 
@@ -296,7 +296,7 @@ var _ = Describe("Healthcheck tests", func() {
 			nodeInformerMock.On("Lister").Return(nodeListerMock)
 			factoryMock.On("NodeCoreInformer").Return(nodeInformerMock)
 			fakeClient := &util.OVNClientset{
-				KubeClient: fake.NewSimpleClientset(),
+				KubeClient: fake.NewClientset(),
 			}
 
 			ncm, err := NewNodeControllerManager(fakeClient, &factoryMock, "worker1",
@@ -330,7 +330,7 @@ var _ = Describe("Healthcheck tests", func() {
 			Expect(err).NotTo(HaveOccurred())
 			v1Objects := []runtime.Object{}
 			fakeClient = &util.OVNClientset{
-				KubeClient: fake.NewSimpleClientset(v1Objects...),
+				KubeClient: fake.NewClientset(v1Objects...),
 			}
 		})
 

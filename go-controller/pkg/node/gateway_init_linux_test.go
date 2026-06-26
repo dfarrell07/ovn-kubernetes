@@ -298,7 +298,7 @@ func shareGatewayInterfaceTest(app *cli.App, testNS ns.NetNS,
 		mp, err := managementport.NewManagementPortController(ovsClient, &existingNode, hostSubnets, "", "", rm, netInfo)
 		Expect(err).NotTo(HaveOccurred())
 
-		kubeFakeClient := fake.NewSimpleClientset(&corev1.NodeList{
+		kubeFakeClient := fake.NewClientset(&corev1.NodeList{
 			Items: []corev1.Node{existingNode},
 		})
 		fakeClient := &util.OVNNodeClientset{
@@ -763,7 +763,7 @@ func shareGatewayInterfaceDPUTest(app *cli.App, testNS ns.NetNS,
 			Status: corev1.NodeStatus{Addresses: []corev1.NodeAddress{nodeAddr}},
 		}
 
-		kubeFakeClient := fake.NewSimpleClientset(&corev1.NodeList{
+		kubeFakeClient := fake.NewClientset(&corev1.NodeList{
 			Items: []corev1.Node{existingNode},
 		})
 		fakeClient := &util.OVNNodeClientset{
@@ -924,12 +924,12 @@ func shareGatewayInterfaceDPUHostTest(app *cli.App, testNS ns.NetNS, uplinkName,
 			Status: corev1.NodeStatus{Addresses: []corev1.NodeAddress{nodeAddr}},
 		}
 
-		kubeFakeClient := fake.NewSimpleClientset(&corev1.NodeList{
+		kubeFakeClient := fake.NewClientset(&corev1.NodeList{
 			Items: []corev1.Node{existingNode},
 		})
 		fakeClient := &util.OVNNodeClientset{
 			KubeClient:             kubeFakeClient,
-			AdminPolicyRouteClient: adminpolicybasedrouteclient.NewSimpleClientset(),
+			AdminPolicyRouteClient: adminpolicybasedrouteclient.NewClientset(),
 			NetworkAttchDefClient:  nadfake.NewSimpleClientset(),
 		}
 
@@ -1273,7 +1273,7 @@ OFPT_GET_CONFIG_REPLY (xid=0x4): frags=normal miss_send_len=0`
 			Expect(err).NotTo(HaveOccurred())
 		}
 
-		kubeFakeClient := fake.NewSimpleClientset(
+		kubeFakeClient := fake.NewClientset(
 			&corev1.NodeList{
 				Items: []corev1.Node{existingNode},
 			},
@@ -1283,7 +1283,7 @@ OFPT_GET_CONFIG_REPLY (xid=0x4): frags=normal miss_send_len=0`
 		fakeClient := &util.OVNNodeClientset{
 			KubeClient:               kubeFakeClient,
 			NetworkAttchDefClient:    nadfake.NewSimpleClientset(),
-			UserDefinedNetworkClient: udnfakeclient.NewSimpleClientset(),
+			UserDefinedNetworkClient: udnfakeclient.NewClientset(),
 		}
 
 		stop := make(chan struct{})

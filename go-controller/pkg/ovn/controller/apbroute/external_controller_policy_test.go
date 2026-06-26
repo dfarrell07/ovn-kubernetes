@@ -130,8 +130,8 @@ func deleteTestNBGlobal(nbClient libovsdbclient.Client, _ string) error {
 func initController(k8sObjects, routePolicyObjects []runtime.Object) {
 	var nbZoneFailed bool
 	stopChan = make(chan struct{})
-	fakeClient = fake.NewSimpleClientset(append(k8sObjects, node)...)
-	fakeRouteClient = adminpolicybasedrouteclient.NewSimpleClientset(routePolicyObjects...)
+	fakeClient = fake.NewClientset(append(k8sObjects, node)...)
+	fakeRouteClient = adminpolicybasedrouteclient.NewClientset(routePolicyObjects...)
 	iFactory, err = factory.NewOVNKubeControllerWatchFactory(&util.OVNKubeControllerClientset{
 		KubeClient:             fakeClient,
 		AdminPolicyRouteClient: fakeRouteClient,

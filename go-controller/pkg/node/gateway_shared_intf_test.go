@@ -290,11 +290,11 @@ var _ = Describe("DeleteEndpointSlice", func() {
 		config.IPv6Mode = false
 
 		fakeClient = &util.OVNNodeClientset{
-			KubeClient: fake.NewSimpleClientset(),
+			KubeClient: fake.NewClientset(),
 		}
-		fakeClient.AdminPolicyRouteClient = adminpolicybasedrouteclient.NewSimpleClientset()
+		fakeClient.AdminPolicyRouteClient = adminpolicybasedrouteclient.NewClientset()
 		fakeClient.NetworkAttchDefClient = nadfake.NewSimpleClientset()
-		fakeClient.UserDefinedNetworkClient = udnfakeclient.NewSimpleClientset()
+		fakeClient.UserDefinedNetworkClient = udnfakeclient.NewClientset()
 
 		watcher, err = factory.NewNodeWatchFactory(fakeClient, nodeName)
 		Expect(err).NotTo(HaveOccurred())
@@ -412,11 +412,11 @@ var _ = Describe("SyncServices", func() {
 		config.IPv6Mode = false
 
 		fakeClient = &util.OVNNodeClientset{
-			KubeClient: fake.NewSimpleClientset(),
+			KubeClient: fake.NewClientset(),
 		}
-		fakeClient.AdminPolicyRouteClient = adminpolicybasedrouteclient.NewSimpleClientset()
+		fakeClient.AdminPolicyRouteClient = adminpolicybasedrouteclient.NewClientset()
 		fakeClient.NetworkAttchDefClient = nadfake.NewSimpleClientset()
-		fakeClient.UserDefinedNetworkClient = udnfakeclient.NewSimpleClientset()
+		fakeClient.UserDefinedNetworkClient = udnfakeclient.NewClientset()
 
 		watcher, err = factory.NewNodeWatchFactory(fakeClient, nodeName)
 		Expect(err).NotTo(HaveOccurred())
@@ -549,7 +549,7 @@ var _ = Describe("masqueradeReconciler", func() {
 		netlinkMock = new(utilMocks.NetLinkOps)
 		util.SetNetLinkOpMockInst(netlinkMock)
 		rm = routemanager.NewController()
-		fakeClient := fake.NewSimpleClientset()
+		fakeClient := fake.NewClientset()
 		var err error
 		wf, err = factory.NewNodeWatchFactory(&util.OVNNodeClientset{KubeClient: fakeClient}, "node1")
 		Expect(err).NotTo(HaveOccurred())

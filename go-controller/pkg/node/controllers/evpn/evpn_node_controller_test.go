@@ -804,7 +804,7 @@ var _ = Describe("EVPN node controller", func() {
 
 			node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: nodeName}}
 			kubeClient = fake.NewClientset(node)
-			vtepClient = vtepfake.NewSimpleClientset()
+			vtepClient = vtepfake.NewClientset()
 			ndm = &ndmmocks.Interface{}
 			am = &fakeAddressManager{}
 

@@ -350,7 +350,7 @@ var _ = ginkgo.Describe("OVN ANP Operations", func() {
 				fakeOVN.InitAndRunANPController()
 				fakeOVN.fakeClient.ANPClient.(*anpfake.Clientset).PrependReactor("update", "adminnetworkpolicies", func(action clienttesting.Action) (handled bool, ret runtime.Object, err error) {
 					update := action.(clienttesting.UpdateAction)
-					// Since fake client (NewSimpleClientset) does not differentiate between
+					// Since fake client (NewClientset) does not differentiate between
 					// an update and updatestatus, updatestatus in tests updates the spec as
 					// well causing race conditions. Thus adding a hack here to ensure update
 					// status is caught and processed by the reactor while update spec is
@@ -936,7 +936,7 @@ var _ = ginkgo.Describe("OVN ANP Operations", func() {
 				fakeOVN.InitAndRunANPController()
 				fakeOVN.fakeClient.ANPClient.(*anpfake.Clientset).PrependReactor("update", "adminnetworkpolicies", func(action clienttesting.Action) (handled bool, ret runtime.Object, err error) {
 					update := action.(clienttesting.UpdateAction)
-					// Since fake client (NewSimpleClientset) does not differentiate between
+					// Since fake client (NewClientset) does not differentiate between
 					// an update and updatestatus, updatestatus in tests updates the spec as
 					// well causing race conditions. Thus adding a hack here to ensure update
 					// status is caught and processed by the reactor while update spec is
@@ -1188,7 +1188,7 @@ var _ = ginkgo.Describe("OVN ANP Operations", func() {
 				fakeOVN.InitAndRunANPController()
 				fakeOVN.fakeClient.ANPClient.(*anpfake.Clientset).PrependReactor("update", "adminnetworkpolicies", func(action clienttesting.Action) (handled bool, ret runtime.Object, err error) {
 					update := action.(clienttesting.UpdateAction)
-					// Since fake client (NewSimpleClientset) does not differentiate between
+					// Since fake client (NewClientset) does not differentiate between
 					// an update and updatestatus, updatestatus in tests updates the spec as
 					// well causing race conditions. Thus adding a hack here to ensure update
 					// status is caught and processed by the reactor while update spec is
@@ -1478,7 +1478,7 @@ var _ = ginkgo.Describe("OVN ANP Operations", func() {
 				fakeOVN.InitAndRunANPController()
 				fakeOVN.fakeClient.ANPClient.(*anpfake.Clientset).PrependReactor("update", "adminnetworkpolicies", func(action clienttesting.Action) (handled bool, ret runtime.Object, err error) {
 					update := action.(clienttesting.UpdateAction)
-					// Since fake client (NewSimpleClientset) does not differentiate between
+					// Since fake client (NewClientset) does not differentiate between
 					// an update and updatestatus, updatestatus in tests updates the spec as
 					// well causing race conditions. Thus adding a hack here to ensure update
 					// status is caught and processed by the reactor while update spec is
@@ -1688,7 +1688,7 @@ var _ = ginkgo.Describe("OVN ANP Operations", func() {
 
 				fakeOVN.fakeClient.ANPClient.(*anpfake.Clientset).PrependReactor("update", "adminnetworkpolicies", func(action clienttesting.Action) (handled bool, ret runtime.Object, err error) {
 					update := action.(clienttesting.UpdateAction)
-					// Since fake client (NewSimpleClientset) does not differentiate between
+					// Since fake client (NewClientset) does not differentiate between
 					// an update and updatestatus, updatestatus in tests updates the spec as
 					// well causing race conditions. Thus adding a hack here to ensure update
 					// status is caught and processed by the reactor while update spec is

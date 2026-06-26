@@ -106,7 +106,7 @@ func TestUpdateNetworkConnectSubnetAnnotation(t *testing.T) {
 			}
 
 			// Create fake client with Apply reactor
-			fakeClient := networkconnectfake.NewSimpleClientset(cnc)
+			fakeClient := networkconnectfake.NewClientset(cnc)
 			ovntest.AddNetworkConnectApplyReactor(fakeClient)
 
 			// Call the function under test
@@ -202,7 +202,7 @@ func TestUpdateNetworkConnectRouterTunnelKeyAnnotation(t *testing.T) {
 				},
 				Spec: networkconnectv1.ClusterNetworkConnectSpec{},
 			}
-			fakeClient := networkconnectfake.NewSimpleClientset(cnc)
+			fakeClient := networkconnectfake.NewClientset(cnc)
 			ovntest.AddNetworkConnectApplyReactor(fakeClient)
 
 			err := UpdateNetworkConnectRouterTunnelKeyAnnotation(tt.cncName, fakeClient, tt.tunnelID)
@@ -244,7 +244,7 @@ func TestBothAnnotationsCanCoexist(t *testing.T) {
 	}
 
 	// Create fake client with Apply reactor
-	fakeClient := networkconnectfake.NewSimpleClientset(cnc)
+	fakeClient := networkconnectfake.NewClientset(cnc)
 	ovntest.AddNetworkConnectApplyReactor(fakeClient)
 
 	// First, set the subnet annotation
@@ -300,7 +300,7 @@ func TestUpdateNetworkConnectSubnetAnnotation_PreservesExistingAnnotations(t *te
 	}
 
 	// Create fake client with Apply reactor
-	fakeClient := networkconnectfake.NewSimpleClientset(cnc)
+	fakeClient := networkconnectfake.NewClientset(cnc)
 	ovntest.AddNetworkConnectApplyReactor(fakeClient)
 
 	// Set the subnet annotation

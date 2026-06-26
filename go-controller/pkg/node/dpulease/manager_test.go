@@ -23,7 +23,7 @@ import (
 
 func TestEnsureLeaseCreatesObject(t *testing.T) {
 	g := gomega.NewWithT(t)
-	client := fake.NewSimpleClientset()
+	client := fake.NewClientset()
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "worker", UID: types.UID("nodeuid")}}
 	mgr := NewManager(client, "ovn-kubernetes", node, 10*time.Second, 40*time.Second)
 
@@ -48,7 +48,7 @@ func TestEnsureLeaseCreatesObject(t *testing.T) {
 
 func TestRenewUpdatesTimestamp(t *testing.T) {
 	g := gomega.NewWithT(t)
-	client := fake.NewSimpleClientset()
+	client := fake.NewClientset()
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "worker", UID: types.UID("nodeuid")}}
 	mgr := NewManager(client, "ovn-kubernetes", node, time.Second, 20*time.Second)
 
@@ -79,7 +79,7 @@ func TestCheckStatusDetectsExpiry(t *testing.T) {
 			RenewTime:            &oldTime,
 		},
 	}
-	client := fake.NewSimpleClientset(lease)
+	client := fake.NewClientset(lease)
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "worker", UID: types.UID("nodeuid")}}
 	mgr := NewManager(client, "ovn-kubernetes", node, time.Second, 10*time.Second)
 
@@ -104,7 +104,7 @@ func TestCheckStatusHealthy(t *testing.T) {
 			RenewTime:            &now,
 		},
 	}
-	client := fake.NewSimpleClientset(lease)
+	client := fake.NewClientset(lease)
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "worker", UID: types.UID("nodeuid")}}
 	mgr := NewManager(client, "ovn-kubernetes", node, time.Second, 30*time.Second)
 
@@ -116,7 +116,7 @@ func TestCheckStatusHealthy(t *testing.T) {
 
 func TestEnsureLeaseRetriesOnAlreadyExists(t *testing.T) {
 	g := gomega.NewWithT(t)
-	client := fake.NewSimpleClientset()
+	client := fake.NewClientset()
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "worker", UID: types.UID("nodeuid")}}
 	mgr := NewManager(client, "ovn-kubernetes", node, time.Second, 20*time.Second)
 
@@ -168,7 +168,7 @@ func TestEnsureLeaseRetriesOnAlreadyExists(t *testing.T) {
 func TestSetStatusTransitions(t *testing.T) {
 	g := gomega.NewWithT(t)
 	node := &corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "worker", UID: types.UID("nodeuid")}}
-	client := fake.NewSimpleClientset()
+	client := fake.NewClientset()
 	mgr := NewManager(client, "ovn-kubernetes", node, time.Second, 30*time.Second)
 
 	// After construction, manager should be ready (NewManager calls setStatus("", true))
@@ -220,7 +220,7 @@ func TestUpdateLeaseFixesBlockOwnerDeletion(t *testing.T) {
 			LeaseDurationSeconds: ptrToInt32(40),
 		},
 	}
-	client := fake.NewSimpleClientset(oldLease)
+	client := fake.NewClientset(oldLease)
 	mgr := NewManager(client, "ovn-kubernetes", node, 10*time.Second, 40*time.Second)
 
 	lease, err := mgr.EnsureLease(context.Background())

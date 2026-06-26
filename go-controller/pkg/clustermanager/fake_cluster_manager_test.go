@@ -65,10 +65,10 @@ func (o *FakeClusterManager) start(objects ...runtime.Object) {
 		}
 	}
 	o.fakeClient = &util.OVNClusterManagerClientset{
-		KubeClient:          fake.NewSimpleClientset(v1Objects...),
-		EgressIPClient:      egressipfake.NewSimpleClientset(egressIPObjects...),
-		EgressServiceClient: egresssvcfake.NewSimpleClientset(egressSvcObjects...),
-		CloudNetworkClient:  cloudservicefake.NewSimpleClientset(cloudObjects...),
+		KubeClient:          fake.NewClientset(v1Objects...),
+		EgressIPClient:      egressipfake.NewClientset(egressIPObjects...),
+		EgressServiceClient: egresssvcfake.NewClientset(egressSvcObjects...),
+		CloudNetworkClient:  cloudservicefake.NewClientset(cloudObjects...),
 	}
 	if util.IsNetworkSegmentationSupportEnabled() {
 		o.fakeClient.NetworkAttchDefClient = nadfake.NewSimpleClientset()

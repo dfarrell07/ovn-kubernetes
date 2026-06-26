@@ -203,19 +203,19 @@ func (o *FakeOVN) start(objects ...runtime.Object) {
 		}
 	}
 	o.fakeClient = &util.OVNKubeControllerClientset{
-		KubeClient:               fake.NewSimpleClientset(v1Objects...),
+		KubeClient:               fake.NewClientset(v1Objects...),
 		ANPClient:                anpfake.NewSimpleClientset(anpObjects...),
-		EgressIPClient:           egressipfake.NewSimpleClientset(egressIPObjects...),
-		EgressFirewallClient:     egressfirewallfake.NewSimpleClientset(egressFirewallObjects...),
-		OCPNetworkClient:         ocpnetworkfake.NewSimpleClientset(dnsNameResolverObjects...),
-		EgressQoSClient:          egressqosfake.NewSimpleClientset(egressQoSObjects...),
-		MultiNetworkPolicyClient: mnpfake.NewSimpleClientset(multiNetworkPolicyObjects...),
-		EgressServiceClient:      egressservicefake.NewSimpleClientset(egressServiceObjects...),
-		AdminPolicyRouteClient:   adminpolicybasedroutefake.NewSimpleClientset(apbExternalRouteObjects...),
+		EgressIPClient:           egressipfake.NewClientset(egressIPObjects...),
+		EgressFirewallClient:     egressfirewallfake.NewClientset(egressFirewallObjects...),
+		OCPNetworkClient:         ocpnetworkfake.NewClientset(dnsNameResolverObjects...),
+		EgressQoSClient:          egressqosfake.NewClientset(egressQoSObjects...),
+		MultiNetworkPolicyClient: mnpfake.NewClientset(multiNetworkPolicyObjects...),
+		EgressServiceClient:      egressservicefake.NewClientset(egressServiceObjects...),
+		AdminPolicyRouteClient:   adminpolicybasedroutefake.NewClientset(apbExternalRouteObjects...),
 		IPAMClaimsClient:         fakeipamclaimclient.NewSimpleClientset(ipamClaimObjects...),
 		NetworkAttchDefClient:    nadClient,
-		UserDefinedNetworkClient: udnclientfake.NewSimpleClientset(),
-		VTEPClient:               vtepfake.NewSimpleClientset(),
+		UserDefinedNetworkClient: udnclientfake.NewClientset(),
+		VTEPClient:               vtepfake.NewClientset(),
 	}
 	o.init(nads)
 }

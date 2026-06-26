@@ -82,12 +82,12 @@ var _ = ginkgo.Describe("OVN test basic functions", func() {
 		gomega.Expect(config.PrepareTestConfig()).To(gomega.Succeed())
 		config.Gateway.Mode = config.GatewayModeShared
 		config.OVNKubernetesFeature.EnableEgressFirewall = true
-		fakeClient = fake.NewSimpleClientset(node1, node2)
+		fakeClient = fake.NewClientset(node1, node2)
 		app = cli.NewApp()
 		app.Name = "test"
 		app.Flags = config.Flags
 		kubeInterface := &kube.KubeOVN{Kube: kube.Kube{KClient: fakeClient}, ANPClient: anpfake.NewSimpleClientset(),
-			EIPClient: egressipv1fake.NewSimpleClientset(), EgressFirewallClient: &egressfirewallfake.Clientset{},
+			EIPClient: egressipv1fake.NewClientset(), EgressFirewallClient: &egressfirewallfake.Clientset{},
 			EgressServiceClient: &egressservicefake.Clientset{}, NetworkQoSClient: &networkqosfake.Clientset{}}
 
 		var err error

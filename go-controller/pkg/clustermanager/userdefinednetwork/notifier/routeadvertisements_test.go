@@ -37,7 +37,7 @@ var _ = Describe("RouteAdvertisementsNotifier", func() {
 	)
 
 	BeforeEach(func() {
-		raClient = rafake.NewSimpleClientset()
+		raClient = rafake.NewClientset()
 
 		// enable features to make watch-factory start the RouteAdvertisements informer
 		Expect(config.PrepareTestConfig()).To(Succeed())
@@ -45,12 +45,12 @@ var _ = Describe("RouteAdvertisementsNotifier", func() {
 		config.OVNKubernetesFeature.EnableNetworkSegmentation = true
 		config.OVNKubernetesFeature.EnableRouteAdvertisements = true
 		fakeClient := &util.OVNClusterManagerClientset{
-			KubeClient:                fake.NewSimpleClientset(),
+			KubeClient:                fake.NewClientset(),
 			NetworkAttchDefClient:     netv1fake.NewSimpleClientset(),
-			UserDefinedNetworkClient:  udnv1fake.NewSimpleClientset(),
+			UserDefinedNetworkClient:  udnv1fake.NewClientset(),
 			RouteAdvertisementsClient: raClient,
-			FRRClient:                 frrfake.NewSimpleClientset(),
-			VTEPClient:                vtepv1fake.NewSimpleClientset(),
+			FRRClient:                 frrfake.NewClientset(),
+			VTEPClient:                vtepv1fake.NewClientset(),
 		}
 		var err error
 		wf, err = factory.NewClusterManagerWatchFactory(fakeClient)
