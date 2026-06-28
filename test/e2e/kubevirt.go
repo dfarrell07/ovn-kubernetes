@@ -982,7 +982,6 @@ fi
 		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkNamespace, networkName string, expectedNumberOfIPs int) []string {
 			GinkgoHelper()
 			step := by(vmi.Name, "Wait for virt-launcher pod network-status IPs")
-			var ips []string
 			Eventually(func() ([]string, error) {
 				podList, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
 					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
