@@ -1510,6 +1510,7 @@ passwd:
 		}
 	)
 	BeforeEach(func() {
+		_ = virtLauncherNetworkStatusIPs // available for secondary interface tests needing dual-stack IPs from pod annotation
 		// So we can use it at AfterEach, since fr.ClientSet is nil there
 		clientSet = fr.ClientSet
 		providerCtx = infraprovider.Get().NewTestContext()
