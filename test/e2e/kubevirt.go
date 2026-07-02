@@ -979,6 +979,60 @@ fi
 			return addresses
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkName string, expectedCount int) []string {
+			GinkgoHelper()
+			var ips []string
+			Eventually(func() ([]string, error) {
+				podList, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
+					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(podList.Items) == 0 {
+					return nil, fmt.Errorf("no virt-launcher pod found for VMI %s", vmi.Name)
+				}
+				pod := &podList.Items[0]
+				statuses, err := podNetworkStatus(pod, func(ns nadapi.NetworkStatus) bool {
+					return ns.Name == vmi.Namespace+"/"+networkName
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(statuses) == 0 {
+					return nil, fmt.Errorf("no network-status entry for %s/%s", vmi.Namespace, networkName)
+				}
+				var result []string
+				for _, ip := range statuses[0].IPs {
+					if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
+						continue
+					}
+					result = append(result, ip)
+				}
+				return result, nil
+			}).
+				WithPolling(time.Second).
+				WithTimeout(15*time.Second).
+				Should(HaveLen(expectedCount))
+
+			podList, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
+				LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
+			})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(podList.Items).NotTo(BeEmpty())
+			statuses, err := podNetworkStatus(&podList.Items[0], func(ns nadapi.NetworkStatus) bool {
+				return ns.Name == vmi.Namespace+"/"+networkName
+			})
+			Expect(err).NotTo(HaveOccurred())
+			for _, ip := range statuses[0].IPs {
+				if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
+					continue
+				}
+				ips = append(ips, ip)
+			}
+			return ips
+		}
+
 		generateVMI = func(labels map[string]string, annotations map[string]string, nodeSelector map[string]string, networkSource kubevirtv1.NetworkSource, cloudInitVolumeSource kubevirtv1.VolumeSource, image string) *kubevirtv1.VirtualMachineInstance {
 			return &kubevirtv1.VirtualMachineInstance{
 				ObjectMeta: metav1.ObjectMeta{
