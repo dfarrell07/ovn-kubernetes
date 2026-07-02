@@ -982,8 +982,7 @@ fi
 		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, cudnName string, expectedNumberOfAddresses int) []string {
 			GinkgoHelper()
 			step := by(vmi.Name, "Wait for virt-launcher network-status IPs")
-			var ips []string
-			Eventually(func() ([]string, error) {
+			fetchIPs := func() ([]string, error) {
 				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
 					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
 				})
@@ -1009,32 +1008,13 @@ fi
 					result = append(result, ip)
 				}
 				return result, nil
-			}).
+			}
+			Eventually(fetchIPs).
 				WithPolling(time.Second).
 				WithTimeout(10*time.Second).
 				Should(HaveLen(expectedNumberOfAddresses), step)
 
-			ips, err := func() ([]string, error) {
-				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.TODO(), metav1.ListOptions{
-					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
-				})
-				if err != nil {
-					return nil, err
-				}
-				predicate := podNetworkStatusByNetConfigPredicate(vmi.Namespace, cudnName, "secondary")
-				statuses, err := podNetworkStatus(&pods.Items[0], predicate)
-				if err != nil {
-					return nil, err
-				}
-				var result []string
-				for _, ip := range statuses[0].IPs {
-					if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
-						continue
-					}
-					result = append(result, ip)
-				}
-				return result, nil
-			}()
+			ips, err := fetchIPs()
 			Expect(err).NotTo(HaveOccurred())
 			return ips
 		}
