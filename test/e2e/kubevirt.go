@@ -1024,6 +1024,7 @@ fi
 				return ns.Name == vmi.Namespace+"/"+networkName
 			})
 			Expect(err).NotTo(HaveOccurred())
+			Expect(statuses).NotTo(BeEmpty())
 			for _, ip := range statuses[0].IPs {
 				if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
 					continue
