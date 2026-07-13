@@ -737,6 +737,70 @@ fi
 			}
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, expectedNumberOfAddresses int) []string {
+			GinkgoHelper()
+			step := by(vmi.Name, "Wait for virt-launcher pod to report addresses in network-status")
+			var addresses []string
+			Eventually(func() ([]string, error) {
+				podList, err := fr.ClientSet.CoreV1().Pods(namespace).List(context.TODO(), metav1.ListOptions{
+					LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(podList.Items) == 0 {
+					return nil, fmt.Errorf("no virt-launcher pod found for VMI %s", vmi.Name)
+				}
+				pod := &podList.Items[0]
+				annotation, found := pod.Annotations[nadapi.NetworkStatusAnnot]
+				if !found {
+					return nil, fmt.Errorf("network-status annotation not found on pod %s", pod.Name)
+				}
+				var netStatuses []nadapi.NetworkStatus
+				if err := json.Unmarshal([]byte(annotation), &netStatuses); err != nil {
+					return nil, err
+				}
+				var ips []string
+				for _, ns := range netStatuses {
+					if ns.Default {
+						continue
+					}
+					for _, ip := range ns.IPs {
+						if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
+							continue
+						}
+						ips = append(ips, ip)
+					}
+				}
+				return ips, nil
+			}).
+				WithPolling(time.Second).
+				WithTimeout(10*time.Second).
+				Should(HaveLen(expectedNumberOfAddresses), step)
+
+			podList, err := fr.ClientSet.CoreV1().Pods(namespace).List(context.TODO(), metav1.ListOptions{
+				LabelSelector: fmt.Sprintf("%s=%s", kubevirtv1.VirtualMachineNameLabel, vmi.Name),
+			})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(podList.Items).NotTo(BeEmpty())
+			pod := &podList.Items[0]
+			annotation := pod.Annotations[nadapi.NetworkStatusAnnot]
+			var netStatuses []nadapi.NetworkStatus
+			Expect(json.Unmarshal([]byte(annotation), &netStatuses)).To(Succeed())
+			for _, ns := range netStatuses {
+				if ns.Default {
+					continue
+				}
+				for _, ip := range ns.IPs {
+					if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
+						continue
+					}
+					addresses = append(addresses, ip)
+				}
+			}
+			return addresses
+		}
+
 		createVirtualMachine = func(vm *kubevirtv1.VirtualMachine) {
 			GinkgoHelper()
 			By(fmt.Sprintf("Create virtual machine %s", vm.Name))
@@ -1903,17 +1967,14 @@ ip route add %[3]s via %[4]s
 				WithPolling(time.Second).
 				Should(Succeed(), step)
 
-			// IPv6 is not supported for secondaries with IPAM since
-			// KubeVirt does not run a DHCPv6 server for bridge bindings,
-			// so the VMI status will only report IPv4 addresses.
-			// For primary UDNs, expect dual-stack (2 addresses); for
-			// secondaries, expect IPv4 only (1 address).
 			step = by(vmi.Name, "Wait for addresses at the virtual machine")
 			expectedNumberOfAddresses := len(dualCIDRs)
-			if td.role != udnv1.NetworkRolePrimary {
-				expectedNumberOfAddresses = 1
+			var expectedAddreses []string
+			if td.role == udnv1.NetworkRolePrimary {
+				expectedAddreses = virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			} else {
+				expectedAddreses = virtLauncherNetworkStatusIPs(vmi, expectedNumberOfAddresses)
 			}
-			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
 			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
 				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
 			}
@@ -1991,7 +2052,12 @@ ip route add %[3]s via %[4]s
 			step = by(vmi.Name, fmt.Sprintf("Login to virtual machine after %s %s", td.resource.description, td.test.description))
 			Expect(virtClient.LoginToFedora(vmi, "fedora", "fedora")).To(Succeed(), step)
 
-			obtainedAddresses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			var obtainedAddresses []string
+			if td.role == udnv1.NetworkRolePrimary {
+				obtainedAddresses = virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			} else {
+				obtainedAddresses = virtLauncherNetworkStatusIPs(vmi, expectedNumberOfAddresses)
+			}
 
 			Expect(obtainedAddresses).To(Equal(expectedAddreses))
 			Eventually(kubevirt.RetrieveAllGlobalAddressesFromGuest).
