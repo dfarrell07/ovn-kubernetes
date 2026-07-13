@@ -154,7 +154,7 @@ func (hcs *server) SyncServices(newServices map[types.NamespacedName]uint16) err
 			err := fmt.Errorf("node %s failed to start healthcheck %q on port %d: %v", hcs.hostname, nsn.String(), port, err)
 
 			if hcs.recorder != nil {
-				hcs.recorder.Eventf(
+				hcs.recorder.Event(
 					&corev1.ObjectReference{
 						Kind:      "Service",
 						Namespace: nsn.Namespace,
