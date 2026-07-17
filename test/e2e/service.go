@@ -48,7 +48,6 @@ import (
 	testutils "k8s.io/kubernetes/test/utils"
 	imageutils "k8s.io/kubernetes/test/utils/image"
 	utilnet "k8s.io/utils/net"
-	"k8s.io/utils/pointer"
 	"k8s.io/utils/ptr"
 )
 
@@ -302,7 +301,7 @@ var _ = ginkgo.Describe("Services", feature.Service, func() {
 									"sleep",
 									"infinity",
 								}
-								clientPod.Spec.Containers[k].SecurityContext.Privileged = pointer.Bool(true)
+								clientPod.Spec.Containers[k].SecurityContext.Privileged = ptr.To(true)
 							}
 						}
 						e2epod.NewPodClient(f).CreateSync(context.TODO(), clientPod)
@@ -2407,7 +2406,7 @@ spec:
 		for k := range clientPod.Spec.Containers {
 			if clientPod.Spec.Containers[k].Name == "agnhost-container" {
 				clientPod.Spec.Containers[k].Command = []string{"sleep", "infinity"}
-				clientPod.Spec.Containers[k].SecurityContext.Privileged = pointer.Bool(true)
+				clientPod.Spec.Containers[k].SecurityContext.Privileged = ptr.To(true)
 			}
 		}
 		clientPod = e2epod.NewPodClient(f).CreateSync(ctx, clientPod)
