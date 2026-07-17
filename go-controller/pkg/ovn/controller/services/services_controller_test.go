@@ -7,13 +7,13 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"maps"
 	"strings"
 	"testing"
 
 	cnitypes "github.com/containernetworking/cni/pkg/types"
 	"github.com/onsi/gomega"
 	"github.com/onsi/gomega/format"
-	"golang.org/x/exp/maps"
 
 	corev1 "k8s.io/api/core/v1"
 	discovery "k8s.io/api/discovery/v1"
