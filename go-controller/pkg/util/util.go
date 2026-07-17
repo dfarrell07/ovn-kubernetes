@@ -4,13 +4,13 @@
 package util
 
 import (
+	"cmp"
 	"crypto/rand"
 	"errors"
 	"fmt"
 	"hash/fnv"
-	"net"
-	"cmp"
 	"maps"
+	"net"
 	"regexp"
 	"slices"
 	"sort"
