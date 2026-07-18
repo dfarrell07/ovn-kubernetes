@@ -124,6 +124,7 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
+	newCondition.ObservedGeneration = anp.Generation
 	applyObj := anpapiapply.AdminNetworkPolicy(anpName).
 		WithStatus(anpapiapply.AdminNetworkPolicyStatus().WithConditions(newCondition))
 	_, err = c.anpClientSet.PolicyV1alpha1().AdminNetworkPolicies().
@@ -191,6 +192,7 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		existingCondition.Message = newCondition.Message
 		newCondition = *existingCondition
 	}
+	newCondition.ObservedGeneration = banp.Generation
 	applyObj := anpapiapply.BaselineAdminNetworkPolicy(banpName).
 		WithStatus(anpapiapply.BaselineAdminNetworkPolicyStatus().WithConditions(newCondition))
 	_, err = c.anpClientSet.PolicyV1alpha1().BaselineAdminNetworkPolicies().
