@@ -842,7 +842,7 @@ fi
 				)), fmt.Sprintf("VM %s should fail with error: %s", vmName, expectedErrorSubstring))
 		}
 
-		virtualMachineAddressesFromStatus = func(vmi *kubevirtv1.VirtualMachineInstance, expectedNumberOfAddresses int) []string {
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, expectedNumberOfAddresses int) []string {
 			GinkgoHelper()
 			step := by(vmi.Name, "Wait for virtual machine to report addresses")
 			Eventually(addressesFromStatus(vmi)).
@@ -1894,7 +1894,7 @@ ip route add %[3]s via %[4]s
 			if td.role != udnv1.NetworkRolePrimary {
 				expectedNumberOfAddresses = 1
 			}
-			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			expectedAddreses := virtLauncherNetworkStatusIPs(vmi, expectedNumberOfAddresses)
 			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
 				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
 			}
@@ -1972,7 +1972,7 @@ ip route add %[3]s via %[4]s
 			step = by(vmi.Name, fmt.Sprintf("Login to virtual machine after %s %s", td.resource.description, td.test.description))
 			Expect(virtClient.LoginToFedora(vmi, "fedora", "fedora")).To(Succeed(), step)
 
-			obtainedAddresses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			obtainedAddresses := virtLauncherNetworkStatusIPs(vmi, expectedNumberOfAddresses)
 
 			Expect(obtainedAddresses).To(Equal(expectedAddreses))
 			Eventually(kubevirt.RetrieveAllGlobalAddressesFromGuest).
@@ -2228,7 +2228,7 @@ ethernets:
 			Expect(err).NotTo(HaveOccurred())
 
 			expectedNumberOfAddresses := len(filterDualStackCIDRs(fr.ClientSet, []udnv1.CIDR{udnv1.CIDR(cidrIPv4), udnv1.CIDR(cidrIPv6)}))
-			vmiAddresses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			vmiAddresses := virtLauncherNetworkStatusIPs(vmi, expectedNumberOfAddresses)
 
 			if isIPv4Supported(fr.ClientSet) {
 				expectedIP, err := matchIPv4StringFamily(vmiAddresses)
@@ -2576,7 +2576,7 @@ chpasswd: { expire: False }
 			Expect(crClient.Get(context.TODO(), crclient.ObjectKeyFromObject(vmi), vmi)).To(Succeed())
 
 			expectedNumberOfAddresses := len(filterDualStackCIDRs(fr.ClientSet, []udnv1.CIDR{udnv1.CIDR(cidrIPv4), udnv1.CIDR(cidrIPv6)}))
-			actualAddresses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
+			actualAddresses := virtLauncherNetworkStatusIPs(vmi, expectedNumberOfAddresses)
 			Expect(actualAddresses).To(ConsistOf(expectedIPs), fmt.Sprintf("VM %s should get the requested static IPs", vmName))
 		}
 
@@ -2779,7 +2779,7 @@ chpasswd: { expire: False }
 			Expect(crClient.Get(context.TODO(), crclient.ObjectKeyFromObject(vmi), vmi)).To(Succeed())
 
 			// Verify it got the requested IPs
-			actualAddresses := virtualMachineAddressesFromStatus(vmi, len(staticIPs))
+			actualAddresses := virtLauncherNetworkStatusIPs(vmi, len(staticIPs))
 			Expect(actualAddresses).To(ConsistOf(staticIPs), "VM should get the requested static IPs")
 		})
 	})
