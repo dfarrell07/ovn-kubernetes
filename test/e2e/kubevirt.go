@@ -855,6 +855,63 @@ fi
 			return addresses
 		}
 
+		virtLauncherNetworkStatusIPs = func(vmi *kubevirtv1.VirtualMachineInstance, networkName string, expectedNumberOfAddresses int) []string {
+			GinkgoHelper()
+			step := by(vmi.Name, "Wait for virt-launcher pod to report network-status IPs")
+			var addresses []string
+			Eventually(func() ([]string, error) {
+				pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.Background(), metav1.ListOptions{
+					LabelSelector: labels.Set{"vm.kubevirt.io/name": vmi.Name}.String(),
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(pods.Items) == 0 {
+					return nil, fmt.Errorf("no virt-launcher pod found for VMI %s", vmi.Name)
+				}
+				pod := &pods.Items[0]
+				netStatuses, err := podNetworkStatus(pod, func(ns nadapi.NetworkStatus) bool {
+					return ns.Name == networkName
+				})
+				if err != nil {
+					return nil, err
+				}
+				if len(netStatuses) == 0 {
+					return nil, fmt.Errorf("network %s not found in pod %s network-status", networkName, pod.Name)
+				}
+				var ips []string
+				for _, ip := range netStatuses[0].IPs {
+					if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
+						continue
+					}
+					ips = append(ips, ip)
+				}
+				return ips, nil
+			}).
+				WithPolling(time.Second).
+				WithTimeout(10*time.Second).
+				Should(HaveLen(expectedNumberOfAddresses), step)
+
+			pods, err := fr.ClientSet.CoreV1().Pods(vmi.Namespace).List(context.Background(), metav1.ListOptions{
+				LabelSelector: labels.Set{"vm.kubevirt.io/name": vmi.Name}.String(),
+			})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(pods.Items).NotTo(BeEmpty())
+			pod := &pods.Items[0]
+			netStatuses, err := podNetworkStatus(pod, func(ns nadapi.NetworkStatus) bool {
+				return ns.Name == networkName
+			})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(netStatuses).NotTo(BeEmpty())
+			for _, ip := range netStatuses[0].IPs {
+				if netip.MustParseAddr(ip).IsLinkLocalUnicast() {
+					continue
+				}
+				addresses = append(addresses, ip)
+			}
+			return addresses
+		}
+
 		generateVMI = func(labels map[string]string, annotations map[string]string, nodeSelector map[string]string, networkSource kubevirtv1.NetworkSource, cloudInitVolumeSource kubevirtv1.VolumeSource, image string) *kubevirtv1.VirtualMachineInstance {
 			return &kubevirtv1.VirtualMachineInstance{
 				ObjectMeta: metav1.ObjectMeta{
