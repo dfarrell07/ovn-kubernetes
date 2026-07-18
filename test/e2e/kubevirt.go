@@ -1941,17 +1941,14 @@ ip route add %[3]s via %[4]s
 				WithPolling(time.Second).
 				Should(Succeed(), step)
 
-			// IPv6 is not supported for secondaries with IPAM since
-			// KubeVirt does not run a DHCPv6 server for bridge bindings,
-			// so the VMI status will only report IPv4 addresses.
-			// For primary UDNs, expect dual-stack (2 addresses); for
-			// secondaries, expect IPv4 only (1 address).
 			step = by(vmi.Name, "Wait for addresses at the virtual machine")
 			expectedNumberOfAddresses := len(dualCIDRs)
+			var expectedAddreses []string
 			if td.role != udnv1.NetworkRolePrimary {
-				expectedNumberOfAddresses = 1
+				expectedAddreses = virtLauncherNetworkStatusIPs(vmi, namespace+"/"+cudn.Name, expectedNumberOfAddresses)
+			} else {
+				expectedAddreses = virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
 			}
-			expectedAddreses := virtualMachineAddressesFromStatus(vmi, expectedNumberOfAddresses)
 			if _, hasIPRequests := vmi.Annotations[kubevirt.AddressesAnnotation]; hasIPRequests {
 				Expect(expectedAddreses).To(ConsistOf(filterIPs(fr.ClientSet, staticIPv4, staticIPv6)), "expected addresses should be consistent with the static IPs")
 			}
