@@ -113,6 +113,7 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		// status is already in the desired state, skip the update to reduce API server load
 		return nil
 	}
+	newCondition.ObservedGeneration = anp.Generation
 	if existingCondition == nil {
 		newCondition.LastTransitionTime = metav1.NewTime(time.Now())
 	} else {
@@ -122,6 +123,7 @@ func (c *Controller) updateANPZoneStatusCondition(newCondition metav1.Condition,
 		}
 		existingCondition.Reason = newCondition.Reason
 		existingCondition.Message = newCondition.Message
+		existingCondition.ObservedGeneration = anp.Generation
 		newCondition = *existingCondition
 	}
 	applyObj := anpapiapply.AdminNetworkPolicy(anpName).
@@ -180,6 +182,7 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		// status is already in the desired state, skip the update to reduce API server load
 		return nil
 	}
+	newCondition.ObservedGeneration = banp.Generation
 	if existingCondition == nil {
 		newCondition.LastTransitionTime = metav1.NewTime(time.Now())
 	} else {
@@ -189,6 +192,7 @@ func (c *Controller) updateBANPZoneStatusCondition(newCondition metav1.Condition
 		}
 		existingCondition.Reason = newCondition.Reason
 		existingCondition.Message = newCondition.Message
+		existingCondition.ObservedGeneration = banp.Generation
 		newCondition = *existingCondition
 	}
 	applyObj := anpapiapply.BaselineAdminNetworkPolicy(banpName).
