@@ -294,7 +294,7 @@ func (c *Controller) emitReadyEvent() {
 
 // emitEvent emits a Kubernetes event on the default network NAD.
 func (c *Controller) emitEvent(eventType, reason, message string) {
-	c.recorder.Eventf(
+	c.recorder.Event(
 		&corev1.ObjectReference{
 			Kind:      "NetworkAttachmentDefinition",
 			Name:      types.DefaultNetworkName,
