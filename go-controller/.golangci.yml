@@ -17,6 +17,7 @@ linters:
     govet:
       disable:
         - fieldalignment
+        - inline
         - shadow
       enable-all: true
     importas:
@@ -80,6 +81,9 @@ linters:
       - linters:
           - staticcheck
         text: "SA1019.*NewSimpleClientset"
+      - linters:
+          - staticcheck
+        text: "SA1019.*FieldsV1.Raw"
 formatters:
   enable:
     - gci
