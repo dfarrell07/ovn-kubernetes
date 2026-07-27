@@ -375,9 +375,6 @@ func TestOVNKubeCSRController(t *testing.T) {
 				}
 			}
 
-
-
-
 			if tt.expectedEvent != "" {
 				if len(recorder.Events) != 1 {
 					t.Fatal(fmt.Errorf("invalid number of events recorded: %d", len(recorder.Events)))
