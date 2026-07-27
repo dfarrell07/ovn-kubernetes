@@ -12,8 +12,9 @@ import (
 
 	cnitypes "github.com/containernetworking/cni/pkg/types"
 	"github.com/onsi/gomega"
+	"maps"
+
 	"github.com/onsi/gomega/format"
-	"golang.org/x/exp/maps"
 
 	corev1 "k8s.io/api/core/v1"
 	discovery "k8s.io/api/discovery/v1"
