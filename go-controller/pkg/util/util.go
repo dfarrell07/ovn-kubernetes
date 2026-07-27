@@ -4,10 +4,12 @@
 package util
 
 import (
+	"cmp"
 	"crypto/rand"
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"net"
 	"regexp"
 	"slices"
@@ -15,9 +17,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	"cmp"
-	"maps"
 
 	"github.com/urfave/cli/v2"
 
