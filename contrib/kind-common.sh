@@ -896,7 +896,7 @@ install_metallb() {
   cd metallb
   git checkout $metallb_version
 
-  # kindest/node image v1.32+ that we use is only compatible with kind v0.27+
+  # kindest/node image v1.36+ that we use is only compatible with kind v0.32+
   # when using 'kind load' command however metallb builds and uses older
   # incompatible kind version patch it so that it uses our own kind install
   # instead of their build
