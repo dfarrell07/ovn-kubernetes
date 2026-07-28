@@ -16,9 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/urfave/cli/v2"
 	"cmp"
 	"maps"
+
+	"github.com/urfave/cli/v2"
 
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
