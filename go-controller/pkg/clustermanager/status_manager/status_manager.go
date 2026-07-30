@@ -119,11 +119,7 @@ func isEmptyStatusManagedField(mf metav1.ManagedFieldsEntry) bool {
 
 	// Parse the fieldsV1 JSON to check if it's just {"f:status":{}}
 	var fields map[string]interface{}
-	rawBytes, err := mf.FieldsV1.GetRawBytes()
-	if err != nil {
-		return false
-	}
-	if err := json.Unmarshal(rawBytes, &fields); err != nil {
+	if err := json.Unmarshal(mf.FieldsV1.GetRawBytes(), &fields); err != nil {
 		return false
 	}
 
