@@ -346,7 +346,6 @@ func TestOVNKubeCSRController(t *testing.T) {
 				tt.expectedMaxDuration,
 				recorder)
 
-
 			req := reconcile.Request{
 				NamespacedName: types.NamespacedName{
 					Name: csrName,
@@ -371,7 +370,6 @@ func TestOVNKubeCSRController(t *testing.T) {
 					t.Fatal(fmt.Errorf("expected:\n%v\ngot:\n%v", tt.expectedCondition, csrObj.Status.Conditions[0]))
 				}
 			}
-
 
 			if tt.expectedEvent != "" {
 				if len(recorder.Events) != 1 {

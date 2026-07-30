@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/urfave/cli/v2"
 	"cmp"
+	"github.com/urfave/cli/v2"
 	"maps"
 
 	corev1 "k8s.io/api/core/v1"
@@ -871,7 +871,7 @@ func GetEndpointsForService(endpointSlices []*discoveryv1.EndpointSlice, service
 			// Process all target port numbers for this service port key.
 			// During rolling updates, a service port may temporarily map to multiple target ports
 			// (e.g., old pods on port 8080 and new pods on port 9090).
-			portNumbers := maps.Keys(portNumberMap)
+			portNumbers := slices.Collect(maps.Keys(portNumberMap))
 			slices.Sort(portNumbers)
 			for _, targetPortNumber := range portNumbers {
 				endpointList := portNumberMap[targetPortNumber]
