@@ -7,13 +7,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"reflect"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
-	"maps"
 
 	iputils "github.com/containernetworking/plugins/pkg/ip"
 	"github.com/google/go-cmp/cmp"
@@ -411,7 +411,7 @@ func (nInfo *mutableNetInfo) GetEgressIPAdvertisedOnNodeVRFs(node string) []stri
 func (nInfo *mutableNetInfo) GetEgressIPAdvertisedNodes() []string {
 	nInfo.RLock()
 	defer nInfo.RUnlock()
-	return maps.Keys(nInfo.eipAdvertisements)
+	return slices.Collect(maps.Keys(nInfo.eipAdvertisements))
 }
 
 // SetNADs replaces the NADs associated with the network

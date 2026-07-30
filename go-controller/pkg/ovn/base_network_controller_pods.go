@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 	"maps"
+	"slices"
 
 	nadapi "github.com/k8snetworkplumbingwg/network-attachment-definition-client/pkg/apis/k8s.cni.cncf.io/v1"
 
@@ -1181,7 +1182,7 @@ func (bnc *BaseNetworkController) trackPodsReleasedBeforeStartup(podAnnotations 
 
 	// order the pods, running pods first, then completed pods ordered by
 	// initialization time
-	pods := maps.Keys(podAnnotations)
+	pods := slices.Collect(maps.Keys(podAnnotations))
 	sort.Slice(pods, func(i, j int) bool {
 		if !util.PodCompleted(pods[i]) {
 			return true
