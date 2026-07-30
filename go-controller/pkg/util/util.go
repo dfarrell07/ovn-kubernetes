@@ -4,10 +4,12 @@
 package util
 
 import (
+	"cmp"
 	"crypto/rand"
 	"errors"
 	"fmt"
 	"hash/fnv"
+	"maps"
 	"net"
 	"regexp"
 	"slices"
@@ -16,9 +18,7 @@ import (
 	"strings"
 	"time"
 
-	"cmp"
 	"github.com/urfave/cli/v2"
-	"maps"
 
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
