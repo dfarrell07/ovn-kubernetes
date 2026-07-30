@@ -15,10 +15,10 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"maps"
 
 	"github.com/urfave/cli/v2"
 	"golang.org/x/exp/constraints"
-	"golang.org/x/exp/maps"
 
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"

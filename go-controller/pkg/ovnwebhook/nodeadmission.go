@@ -8,8 +8,7 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
-
-	"golang.org/x/exp/maps"
+	"maps"
 
 	corev1 "k8s.io/api/core/v1"
 	apiequality "k8s.io/apimachinery/pkg/api/equality"
