@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 export KUBE_FEATURE_WatchListClient=false
+export KUBE_FEATURE_InOrderInformersBatchProcess=false
 set -e
 
 source "$(dirname "${BASH_SOURCE}")/init.sh"
