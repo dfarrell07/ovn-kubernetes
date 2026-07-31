@@ -3,7 +3,7 @@ package ops
 import (
 	"hash/fnv"
 
-	"golang.org/x/net/context"
+	"context"
 
 	libovsdbclient "github.com/ovn-kubernetes/libovsdb/client"
 	"github.com/ovn-kubernetes/libovsdb/model"
