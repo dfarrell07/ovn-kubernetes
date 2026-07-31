@@ -120,7 +120,7 @@ func (p PodAdmission) ValidateDelete(_ context.Context, _ runtime.Object) (warni
 	return nil, nil
 }
 
-var _ admission.CustomValidator = &PodAdmission{}
+var _ admission.CustomValidator = &PodAdmission{} //nolint:staticcheck // TODO: migrate to admission.Validator[T] generics
 
 func (p PodAdmission) ValidateUpdate(ctx context.Context, oldObj, newObj runtime.Object) (warnings admission.Warnings, err error) {
 	oldPod := oldObj.(*corev1.Pod)

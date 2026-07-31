@@ -37,7 +37,7 @@ type retryObjEntry struct {
 	// currently used by network policies and pods.
 	config     interface{}
 	timeStamp  time.Time
-	backoffSec time.Duration
+	backoffSec time.Duration //nolint:staticcheck // pre-existing naming
 	// number of times this object has been unsuccessfully added/updated/deleted
 	failedAttempts uint8
 }
