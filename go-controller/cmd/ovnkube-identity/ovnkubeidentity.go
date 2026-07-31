@@ -326,7 +326,7 @@ func runWebhook(ctx context.Context, restCfg *rest.Config) error {
 
 	webhookMux := http.NewServeMux()
 
-	nodeWebhook := admission.WithCustomValidator(
+	nodeWebhook := admission.WithCustomValidator( //nolint:staticcheck
 		scheme.Scheme,
 		&corev1.Node{},
 		ovnwebhook.NewNodeAdmissionWebhook(cliCfg.enableInterconnect, cliCfg.enableHybridOverlay, cliCfg.extraAllowedUsers.Value()...),
@@ -353,7 +353,7 @@ func runWebhook(ctx context.Context, restCfg *rest.Config) error {
 		cache.WaitForCacheSync(ctx.Done(), nodeInformer.HasSynced)
 
 		nodeLister := listers.NewNodeLister(nodeInformer.GetIndexer())
-		podWebhook := admission.WithCustomValidator(
+		podWebhook := admission.WithCustomValidator( //nolint:staticcheck
 			scheme.Scheme,
 			&corev1.Pod{},
 			ovnwebhook.NewPodAdmissionWebhook(nodeLister, cliCfg.podAdmissionConditions, cliCfg.extraAllowedUsers.Value()...),
