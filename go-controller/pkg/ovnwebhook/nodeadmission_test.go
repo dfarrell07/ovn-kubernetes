@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"testing"
-
-	"golang.org/x/exp/maps"
 
 	v1 "k8s.io/api/admission/v1"
 	authenticationv1 "k8s.io/api/authentication/v1"
@@ -36,17 +36,17 @@ func TestNewNodeAdmissionWebhook(t *testing.T) {
 	}{
 		{
 			name:         "should only contain common annotation in non-IC",
-			expectedKeys: maps.Keys(commonNodeAnnotationChecks),
+			expectedKeys: slices.Collect(maps.Keys(commonNodeAnnotationChecks)),
 		},
 		{
 			name:               "should contain common and IC annotations in IC",
 			enableInterconnect: true,
-			expectedKeys:       maps.Keys(icAnnotations),
+			expectedKeys:       slices.Collect(maps.Keys(icAnnotations)),
 		},
 		{
 			name:                "should contain common and hybrid overlay annotations in hybrid overlay ",
 			enableHybridOverlay: true,
-			expectedKeys:        maps.Keys(hoAnnotations),
+			expectedKeys:        slices.Collect(maps.Keys(hoAnnotations)),
 		},
 	}
 	for _, tt := range tests {
