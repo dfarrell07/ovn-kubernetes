@@ -30,7 +30,7 @@ KubeProxy
 # NOT IMPLEMENTED; SEE DISCUSSION IN https://github.com/ovn-org/ovn-kubernetes/pull/1225
 named port.+\[Feature:NetworkPolicy\]
 
-# NOT IMPLEMENTED: Service CIDR is a GA feature in K8s v1.33 which is not yet
+# NOT IMPLEMENTED: Service CIDR is a GA feature in K8s v1.34 which is not yet
 # supported in OVN-K.
 \[sig-network\].+Service CIDRs
 \[sig-network\].+ServiceCIDR
