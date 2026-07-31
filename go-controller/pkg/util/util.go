@@ -846,7 +846,7 @@ func GetEndpointsForService(endpointSlices []*discoveryv1.EndpointSlice, service
 
 			// Process the first (and typically only) target port number.
 			// OVN currently does not support multiple target port numbers for the same service name.
-			portNumbers := maps.Keys(portNumberMap)
+			portNumbers := slices.Collect(maps.Keys(portNumberMap))
 			slices.Sort(portNumbers)
 			if len(portNumbers) > 1 {
 				addValidationError("OVN Kubernetes does not support more than one target port per service port",

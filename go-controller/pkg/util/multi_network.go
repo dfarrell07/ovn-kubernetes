@@ -392,7 +392,7 @@ func (nInfo *mutableNetInfo) GetEgressIPAdvertisedOnNodeVRFs(node string) []stri
 func (nInfo *mutableNetInfo) GetEgressIPAdvertisedNodes() []string {
 	nInfo.RLock()
 	defer nInfo.RUnlock()
-	return maps.Keys(nInfo.eipAdvertisements)
+	return slices.Collect(maps.Keys(nInfo.eipAdvertisements))
 }
 
 // GetNADs returns all the NADs associated with this network
