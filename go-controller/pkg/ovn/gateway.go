@@ -3,11 +3,10 @@ package ovn
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"strconv"
 	"strings"
-
-	"maps"
 
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -47,18 +46,14 @@ type GatewayManager struct {
 	// Cluster wide Load_Balancer_Group UUID.
 	// Includes all node switches and node gateway routers.
 	clusterLoadBalancerGroupUUID string
-
 	// Cluster wide switch Load_Balancer_Group UUID.
 	// Includes all node switches.
 	switchLoadBalancerGroupUUID string
-
 	// Cluster wide router Load_Balancer_Group UUID.
 	// Includes all node gateway routers.
 	routerLoadBalancerGroupUUID string
-
-	transitRouterInfo *transitRouterInfo
+	transitRouterInfo           *transitRouterInfo
 }
-
 type GatewayOption func(*GatewayManager)
 
 func NewGatewayManagerForLayer2Topology(
@@ -88,7 +83,6 @@ func NewGatewayManagerForLayer2Topology(
 		opts...,
 	)
 }
-
 func NewGatewayManager(
 	nodeName string,
 	coopUUID string,
@@ -111,7 +105,6 @@ func NewGatewayManager(
 		opts...,
 	)
 }
-
 func newGWManager(
 	nodeName, clusterRouterName, extSwitchName, joinSwitchName string,
 	coopUUID string,
@@ -132,14 +125,11 @@ func newGWManager(
 		netInfo:           netInfo,
 		watchFactory:      watchFactory,
 	}
-
 	for _, opt := range opts {
 		opt(gwManager)
 	}
-
 	return gwManager
 }
-
 func WithLoadBalancerGroups(routerLBGroup, clusterLBGroup, switchLBGroup string) GatewayOption {
 	return func(manager *GatewayManager) {
 		manager.routerLoadBalancerGroupUUID = routerLBGroup
@@ -204,7 +194,6 @@ func (gw *GatewayManager) cleanupStalePodSNATs(nodeName string, nodeIPs []*net.I
 			}
 		}
 	}
-
 	gatewayRouter := &nbdb.LogicalRouter{
 		Name: gw.gwRouterName,
 	}
@@ -212,7 +201,6 @@ func (gw *GatewayManager) cleanupStalePodSNATs(nodeName string, nodeIPs []*net.I
 	if err != nil && errors.Is(err, libovsdbclient.ErrNotFound) {
 		return fmt.Errorf("unable to get NAT entries for router %s on node %s: %w", gatewayRouter.Name, nodeName, err)
 	}
-
 	nodeIPset := sets.New(util.IPNetsIPToStringSlice(nodeIPs)...)
 	gwLRPIPset := sets.New(util.StringSlice(gwLRPIPs)...)
 	natsToDelete := []*nbdb.NAT{}
@@ -243,17 +231,14 @@ func (gw *GatewayManager) cleanupStalePodSNATs(nodeName string, nodeIPs []*net.I
 			return fmt.Errorf("unable to delete NATs %+v from node %s: %w", natsToDelete, nodeName, err)
 		}
 	}
-
 	return nil
 }
-
 func (gw *GatewayManager) createGWRouter(gwConfig *GatewayConfig) (*nbdb.LogicalRouter, error) {
 	// Create a gateway router.
 	dynamicNeighRouters := "true"
 	if config.OVNKubernetesFeature.EnableInterconnect {
 		dynamicNeighRouters = "false"
 	}
-
 	logicalRouterOptions := map[string]string{
 		"always_learn_from_arp_request": "false",
 		"dynamic_neigh_routers":         dynamicNeighRouters,
@@ -283,18 +268,15 @@ func (gw *GatewayManager) createGWRouter(gwConfig *GatewayConfig) (*nbdb.Logical
 		"physical_ip":  physicalIPs[0],
 		"physical_ips": strings.Join(physicalIPs, ","),
 	}
-
 	if gw.netInfo.IsUserDefinedNetwork() {
 		maps.Copy(logicalRouterExternalIDs, util.GenerateExternalIDsForSwitchOrRouter(gw.netInfo))
 	}
-
 	gwRouter := nbdb.LogicalRouter{
 		Name:        gw.gwRouterName,
 		Options:     logicalRouterOptions,
 		ExternalIDs: logicalRouterExternalIDs,
 		Copp:        &gw.coppUUID,
 	}
-
 	if gw.clusterLoadBalancerGroupUUID != "" {
 		gwRouter.LoadBalancerGroup = []string{gw.clusterLoadBalancerGroupUUID}
 		if gwConfig.annoConfig.NodePortEnable && gw.routerLoadBalancerGroupUUID != "" {
@@ -302,7 +284,6 @@ func (gw *GatewayManager) createGWRouter(gwConfig *GatewayConfig) (*nbdb.Logical
 			gwRouter.LoadBalancerGroup = append(gwRouter.LoadBalancerGroup, gw.routerLoadBalancerGroupUUID)
 		}
 	}
-
 	err := libovsdbops.CreateOrUpdateLogicalRouter(gw.nbClient, &gwRouter, &gwRouter.Options,
 		&gwRouter.ExternalIDs, &gwRouter.LoadBalancerGroup, &gwRouter.Copp)
 	if err != nil {
@@ -310,18 +291,15 @@ func (gw *GatewayManager) createGWRouter(gwConfig *GatewayConfig) (*nbdb.Logical
 	}
 	return &gwRouter, nil
 }
-
 func (gw *GatewayManager) getGWRouterPeerRouterPortName() string {
 	return types.TransitRouterToRouterPrefix + gw.gwRouterName
 }
-
 func (gw *GatewayManager) getGWRouterPeerSwitchPortName() string {
 	if gw.netInfo.TopologyType() == types.Layer2Topology {
 		return types.SwitchToRouterPrefix + gw.joinSwitchName
 	}
 	return types.JoinSwitchToGWRouterPrefix + gw.gwRouterName
 }
-
 func (gw *GatewayManager) getGWRouterPortName() string {
 	if gw.netInfo.TopologyType() == types.Layer2Topology {
 		if gw.transitRouterInfo != nil {
@@ -331,11 +309,9 @@ func (gw *GatewayManager) getGWRouterPortName() string {
 	}
 	return types.GWRouterToJoinSwitchPrefix + gw.gwRouterName
 }
-
 func (gw *GatewayManager) createGWRouterPeerSwitchPort(nodeName string) error {
 	gwSwitchPort := gw.getGWRouterPeerSwitchPortName()
 	gwRouterPortName := gw.getGWRouterPortName()
-
 	logicalSwitchPort := nbdb.LogicalSwitchPort{
 		Name:      gwSwitchPort,
 		Type:      "router",
@@ -374,7 +350,6 @@ func (gw *GatewayManager) createGWRouterPeerSwitchPort(nodeName string) error {
 	}
 	return err
 }
-
 func (gw *GatewayManager) deleteGWRouterPeerSwitchPort() error {
 	// Remove the patch port that connects join switch to gateway router
 	lsp := nbdb.LogicalSwitchPort{Name: gw.getGWRouterPeerSwitchPortName()}
@@ -385,11 +360,9 @@ func (gw *GatewayManager) deleteGWRouterPeerSwitchPort() error {
 	}
 	return nil
 }
-
 func (gw *GatewayManager) createGWRouterPeerRouterPort() error {
 	gwPeerPortName := gw.getGWRouterPeerRouterPortName()
 	gwRouterPortName := gw.getGWRouterPortName()
-
 	ovnClusterRouterToGWRouterPort := nbdb.LogicalRouterPort{
 		Name:     gwPeerPortName,
 		MAC:      util.IPAddrToHWAddr(gw.transitRouterInfo.transitRouterNets[0].IP).String(),
@@ -403,7 +376,6 @@ func (gw *GatewayManager) createGWRouterPeerRouterPort() error {
 			types.TopologyExternalID: gw.netInfo.TopologyType(),
 		},
 	}
-
 	ovnClusterRouter := nbdb.LogicalRouter{Name: gw.clusterRouterName}
 	err := libovsdbops.CreateOrUpdateLogicalRouterPort(gw.nbClient, &ovnClusterRouter,
 		&ovnClusterRouterToGWRouterPort, nil, &ovnClusterRouterToGWRouterPort.MAC, &ovnClusterRouterToGWRouterPort.Networks,
@@ -413,7 +385,6 @@ func (gw *GatewayManager) createGWRouterPeerRouterPort() error {
 	}
 	return nil
 }
-
 func (gw *GatewayManager) deleteGWRouterPeerRouterPort() error {
 	ovnClusterRouterToGWRouterPort := nbdb.LogicalRouterPort{Name: gw.getGWRouterPeerRouterPortName()}
 	ovnClusterRouter := nbdb.LogicalRouter{Name: gw.clusterRouterName}
@@ -423,7 +394,6 @@ func (gw *GatewayManager) deleteGWRouterPeerRouterPort() error {
 	}
 	return nil
 }
-
 func (gw *GatewayManager) createGWRouterPort(gwConfig *GatewayConfig,
 	enableGatewayMTU bool, gwRouter *nbdb.LogicalRouter) error {
 	gwLRPNetworks := []string{}
@@ -445,14 +415,12 @@ func (gw *GatewayManager) createGWRouterPort(gwConfig *GatewayConfig,
 		}
 	}
 	gwLRPMAC := util.IPAddrToHWAddr(gwConfig.gwRouterJoinCIDRs[0].IP)
-
 	var options map[string]string
 	if enableGatewayMTU {
 		options = map[string]string{
 			libovsdbops.GatewayMTU: strconv.Itoa(config.Default.MTU),
 		}
 	}
-
 	gwRouterPort := nbdb.LogicalRouterPort{
 		Name:     gw.getGWRouterPortName(),
 		MAC:      gwLRPMAC.String(),
@@ -467,7 +435,6 @@ func (gw *GatewayManager) createGWRouterPort(gwConfig *GatewayConfig,
 		if gw.netInfo.TopologyType() == types.Layer2Topology && gw.transitRouterInfo != nil {
 			gwRouterPort.Peer = ptr.To(gw.getGWRouterPeerRouterPortName())
 		}
-
 		_, isNetIPv6 := gw.netInfo.IPMode()
 		if gw.netInfo.TopologyType() == types.Layer2Topology && isNetIPv6 && config.IPv6Mode && gw.transitRouterInfo == nil {
 			gwRouterPort.Ipv6RaConfigs = map[string]string{
@@ -482,7 +449,6 @@ func (gw *GatewayManager) createGWRouterPort(gwConfig *GatewayConfig,
 			}
 		}
 	}
-
 	err := libovsdbops.CreateOrUpdateLogicalRouterPort(gw.nbClient, gwRouter,
 		&gwRouterPort, nil, &gwRouterPort.MAC, &gwRouterPort.Networks,
 		&gwRouterPort.Options)
@@ -491,7 +457,6 @@ func (gw *GatewayManager) createGWRouterPort(gwConfig *GatewayConfig,
 	}
 	return nil
 }
-
 func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, externalRouterPort string,
 	gwRouter *nbdb.LogicalRouter) error {
 	if len(gwConfig.ovnClusterLRPToJoinIfAddrs) > 0 {
@@ -503,7 +468,6 @@ func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, ex
 					"router as the nexthop: %v",
 					gw.gwRouterName, err)
 			}
-
 			// TODO There has to be a better way to do this. It seems like the
 			// whole purpose is to update the appropriate route in case it already
 			// exists *only* in the context of this router. But then it does not
@@ -516,7 +480,6 @@ func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, ex
 			if err != nil {
 				return fmt.Errorf("unable to retrieve logical router %+v: %v", gwRouter, err)
 			}
-
 			lrsr := nbdb.LogicalRouterStaticRoute{
 				IPPrefix: entry.String(),
 				Nexthop:  drLRPIfAddr.IP.String(),
@@ -565,7 +528,6 @@ func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, ex
 			}
 		}
 	}
-
 	for _, nextHop := range node.DummyNextHopIPs() {
 		// Add return service route for OVN back to host
 		prefix := config.Gateway.V4MasqueradeSubnet
@@ -594,7 +556,6 @@ func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, ex
 			return fmt.Errorf("error creating service static route %+v in GR %s: %v", lrsr, gw.gwRouterName, err)
 		}
 	}
-
 	nextHops := gwConfig.annoConfig.NextHops
 	// Add default gateway routes in GR
 	for _, nextHop := range nextHops {
@@ -604,7 +565,6 @@ func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, ex
 		} else {
 			allIPs = "0.0.0.0/0"
 		}
-
 		lrsr := nbdb.LogicalRouterStaticRoute{
 			IPPrefix:   allIPs,
 			Nexthop:    nextHop.String(),
@@ -628,7 +588,6 @@ func (gw *GatewayManager) updateGWRouterStaticRoutes(gwConfig *GatewayConfig, ex
 	}
 	return nil
 }
-
 func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfig, gwRouterIPs []net.IP) error {
 	// We need to add a route to the Gateway router's IP, on the
 	// cluster router, to ensure that the return traffic goes back
@@ -640,7 +599,6 @@ func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfi
 	if gw.netInfo.TopologyType() == types.Layer2Topology && gw.transitRouterInfo != nil {
 		nextHops = util.IPNetsToIPs(gw.transitRouterInfo.gatewayRouterNets)
 	}
-
 	for _, gwRouterIP := range gwRouterIPs {
 		nextHop, err := util.MatchIPFamily(utilnet.IsIPv6(gwRouterIP), nextHops)
 		if err != nil {
@@ -654,7 +612,6 @@ func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfi
 				"routes in distributed router %s: %v",
 				gw.clusterRouterName, err)
 		}
-
 		lrsr := nbdb.LogicalRouterStaticRoute{
 			IPPrefix: gwRouterIP.String(),
 			Nexthop:  nextHop[0].String(),
@@ -669,7 +626,6 @@ func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfi
 			return item.IPPrefix == lrsr.IPPrefix &&
 				libovsdbops.PolicyEqualPredicate(lrsr.Policy, item.Policy)
 		}
-
 		if gw.clusterRouterName != "" {
 			err = libovsdbops.CreateOrReplaceLogicalRouterStaticRouteWithPredicate(gw.nbClient,
 				gw.clusterRouterName, &lrsr, p, &lrsr.Nexthop)
@@ -681,7 +637,6 @@ func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfi
 	if gw.clusterRouterName == "" {
 		return nil
 	}
-
 	// Add source IP address based routes in distributed router
 	// for this gateway router.
 	for _, hostSubnet := range gwConfig.hostSubnets {
@@ -691,13 +646,11 @@ func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfi
 				"routes in distributed router %s: %v",
 				gw.clusterRouterName, err)
 		}
-
 		lrsr := nbdb.LogicalRouterStaticRoute{
 			Policy:   &nbdb.LogicalRouterStaticRoutePolicySrcIP,
 			IPPrefix: hostSubnet.String(),
 			Nexthop:  nextHop[0].String(),
 		}
-
 		if config.Gateway.Mode != config.GatewayModeLocal {
 			if gw.netInfo.IsUserDefinedNetwork() {
 				lrsr.ExternalIDs = map[string]string{
@@ -713,7 +666,6 @@ func (gw *GatewayManager) updateClusterRouterStaticRoutes(gwConfig *GatewayConfi
 			// towards join switch.
 			mgmtIfAddr := gw.netInfo.GetNodeManagementIP(hostSubnet)
 			gw.staticRouteCleanup([]net.IP{mgmtIfAddr.IP}, hostSubnet)
-
 			if err := libovsdbops.CreateOrReplaceLogicalRouterStaticRouteWithPredicate(
 				gw.nbClient,
 				gw.clusterRouterName,
@@ -772,16 +724,13 @@ func (gw *GatewayManager) syncNATsForGRIPChange(gwConfig *GatewayConfig, oldExtI
 			return fmt.Errorf("unable to get NAT entries for router %s: %w", oldGWRouter.Name, err)
 		}
 	}
-
 	for _, nat := range oldNATs {
 		nat := nat
 		natModified := false
-
 		// if not type snat, we don't need to update as we only configure snat types
 		if nat.Type != nbdb.NATTypeSNAT {
 			continue
 		}
-
 		// check external ip changed
 		for _, externalIP := range gwConfig.externalIPs {
 			oldExternalIP, err := util.MatchFirstIPFamily(utilnet.IsIPv6(externalIP), oldExtIPs)
@@ -797,9 +746,7 @@ func (gw *GatewayManager) syncNATsForGRIPChange(gwConfig *GatewayConfig, oldExtI
 				natModified = true
 				nat.ExternalIP = externalIP.String()
 			}
-
 		}
-
 		// note, nat.LogicalIP may be a CIDR or IP, we don't care unless it's an IP
 		parsedLogicalIP := net.ParseIP(nat.LogicalIP)
 		// check if join ip changed
@@ -820,7 +767,6 @@ func (gw *GatewayManager) syncNATsForGRIPChange(gwConfig *GatewayConfig, oldExtI
 			natsToUpdate = append(natsToUpdate, nat)
 		}
 	}
-
 	if len(natsToUpdate) > 0 {
 		err = libovsdbops.CreateOrUpdateNATs(gw.nbClient, gwRouter, natsToUpdate...)
 		if err != nil {
@@ -829,7 +775,6 @@ func (gw *GatewayManager) syncNATsForGRIPChange(gwConfig *GatewayConfig, oldExtI
 	}
 	return nil
 }
-
 func (gw *GatewayManager) updateGWRouterNAT(nodeName string, gwConfig *GatewayConfig, gwLRPIPs []net.IP, gwRouter *nbdb.LogicalRouter) error {
 	// REMOVEME(trozet) workaround - create join subnet SNAT to handle ICMP needs frag return
 	var extIDs map[string]string
@@ -857,7 +802,6 @@ func (gw *GatewayManager) updateGWRouterNAT(nodeName string, gwConfig *GatewayCo
 	if err != nil {
 		return fmt.Errorf("failed to create SNAT rule for join subnet on router %s error: %v", gw.gwRouterName, err)
 	}
-
 	nats := make([]*nbdb.NAT, 0, len(gwConfig.clusterSubnets))
 	var nat *nbdb.NAT
 	// DisableSNATMultipleGWs is only applicable to cluster default network and not to user defined networks.
@@ -871,7 +815,6 @@ func (gw *GatewayManager) updateGWRouterNAT(nodeName string, gwConfig *GatewayCo
 				return fmt.Errorf("failed to create default SNAT rules for gateway router %s: %v",
 					gw.gwRouterName, err)
 			}
-
 			// Get the match for this specific subnet's IP family
 			ipFamily := utilnet.IPv4
 			if utilnet.IsIPv6CIDR(entry) {
@@ -882,7 +825,6 @@ func (gw *GatewayManager) updateGWRouterNAT(nodeName string, gwConfig *GatewayCo
 			if err != nil {
 				return fmt.Errorf("failed to get SNAT match for node %s for network %s: %w", nodeName, gw.netInfo.GetNetworkName(), err)
 			}
-
 			nat = libovsdbops.BuildSNATWithMatch(&externalIP[0], entry, "", extIDs, snatMatch)
 			nats = append(nats, nat)
 		}
@@ -901,7 +843,6 @@ func (gw *GatewayManager) updateGWRouterNAT(nodeName string, gwConfig *GatewayCo
 			return fmt.Errorf("failed to delete GW SNAT rule for pod on router %s error: %v", gw.gwRouterName, err)
 		}
 	}
-
 	if err = gw.cleanupStalePodSNATs(nodeName, gwConfig.annoConfig.IPAddresses, gwLRPIPs); err != nil {
 		return fmt.Errorf("failed to sync stale SNATs on node %s: %v", nodeName, err)
 	}
@@ -915,7 +856,6 @@ func (gw *GatewayManager) gatewayInit(
 	gwConfig *GatewayConfig,
 	enableGatewayMTU bool,
 ) error {
-
 	if gw.netInfo.TopologyType() == types.Layer2Topology && gw.clusterRouterName != "" {
 		// layer2 network uses transit router, so we need to set the transit router info
 		// in all the other operations we can use both `gw.clusterRouterName == ""` and `gw.transitRouterInfo == nil`
@@ -938,7 +878,6 @@ func (gw *GatewayManager) gatewayInit(
 	if err != nil && !errors.Is(err, libovsdbclient.ErrNotFound) {
 		return fmt.Errorf("failed in retrieving %s, error: %v", gw.gwRouterName, err)
 	}
-
 	if oldLogicalRouter != nil && oldLogicalRouter.ExternalIDs != nil {
 		if physicalIPs, ok := oldLogicalRouter.ExternalIDs["physical_ips"]; ok {
 			oldExternalIPs := strings.Split(physicalIPs, ",")
@@ -953,12 +892,10 @@ func (gw *GatewayManager) gatewayInit(
 			}
 		}
 	}
-
 	gwRouter, err := gw.createGWRouter(gwConfig)
 	if err != nil {
 		return err
 	}
-
 	if gw.netInfo.TopologyType() == types.Layer2Topology && gw.transitRouterInfo != nil {
 		err = gw.createGWRouterPeerRouterPort()
 	} else {
@@ -967,12 +904,10 @@ func (gw *GatewayManager) gatewayInit(
 	if err != nil {
 		return err
 	}
-
 	err = gw.createGWRouterPort(gwConfig, enableGatewayMTU, gwRouter)
 	if err != nil {
 		return err
 	}
-
 	if err := gw.addExternalSwitch("",
 		gwConfig.annoConfig.InterfaceID,
 		gw.gwRouterName,
@@ -982,7 +917,6 @@ func (gw *GatewayManager) gatewayInit(
 		gwConfig.annoConfig.VLANID); err != nil {
 		return err
 	}
-
 	if gwConfig.annoConfig.EgressGWInterfaceID != "" {
 		if err := gw.addExternalSwitch(types.EgressGWSwitchPrefix,
 			gwConfig.annoConfig.EgressGWInterfaceID,
@@ -994,37 +928,29 @@ func (gw *GatewayManager) gatewayInit(
 			return err
 		}
 	}
-
 	// Remove stale OVN resources with any old masquerade IP
 	if err := deleteStaleMasqueradeResources(gw.nbClient, gw.gwRouterName, nodeName, gw.watchFactory); err != nil {
 		return fmt.Errorf("failed to remove stale masquerade resources from northbound database: %w", err)
 	}
-
 	if err := gateway.CreateDummyGWMacBindings(gw.nbClient, gw.gwRouterName, gw.netInfo); err != nil {
 		return err
 	}
-
 	externalRouterPort := types.GWRouterToExtSwitchPrefix + gw.gwRouterName
 	if err = gw.updateGWRouterStaticRoutes(gwConfig, externalRouterPort, gwRouter); err != nil {
 		return err
 	}
-
 	gwRouterIPs := util.IPNetsToIPs(gwConfig.gwRouterJoinCIDRs)
 	if err = gw.updateClusterRouterStaticRoutes(gwConfig, gwRouterIPs); err != nil {
 		return err
 	}
-
 	if err = gw.syncNATsForGRIPChange(gwConfig, oldExtIPs, gwRouterIPs, gwRouter, oldLogicalRouter); err != nil {
 		return err
 	}
-
 	if err = gw.updateGWRouterNAT(nodeName, gwConfig, gwRouterIPs, gwRouter); err != nil {
 		return err
 	}
-
 	// recording gateway mode metrics here after gateway setup is done
 	metrics.RecordEgressRoutingViaHost()
-
 	return nil
 }
 
@@ -1045,7 +971,6 @@ func GetNetworkScopedClusterSubnetSNATMatch(nbClient libovsdbclient.Client, netI
 		}
 		return fmt.Sprintf("outport == %q", types.GWRouterToExtSwitchPrefix+netInfo.GetNetworkScopedGWRouterName(nodeName)), nil
 	}
-
 	// if the network is advertised, we need to ensure that the SNAT exists with the correct conditional destination match
 	dbIDs := getEgressIPAddrSetDbIDs(NodeIPAddrSetName, types.DefaultNetworkName, DefaultNetworkControllerName)
 	addressSetFactory := addressset.NewOvnAddressSetFactory(nbClient, config.IPv4Mode, config.IPv6Mode)
@@ -1071,7 +996,6 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 	// mode, whenever ovnkube-node container restarts a new br-local bridge will
 	// be created with a new `nicMacAddress`.
 	externalRouterPort := prefix + types.GWRouterToExtSwitchPrefix + gatewayRouter
-
 	externalRouterPortNetworks := []string{}
 	for _, ip := range ipAddresses {
 		externalRouterPortNetworks = append(externalRouterPortNetworks, ip.String())
@@ -1091,7 +1015,6 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 		}
 	}
 	logicalRouter := nbdb.LogicalRouter{Name: gatewayRouter}
-
 	err := libovsdbops.CreateOrUpdateLogicalRouterPort(gw.nbClient, &logicalRouter,
 		&externalLogicalRouterPort, nil, &externalLogicalRouterPort.MAC,
 		&externalLogicalRouterPort.Networks, &externalLogicalRouterPort.ExternalIDs,
@@ -1099,7 +1022,6 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 	if err != nil {
 		return fmt.Errorf("failed to add logical router port %+v to router %s: %v", externalLogicalRouterPort, gatewayRouter, err)
 	}
-
 	// Create the external switch for the physical interface to connect to
 	// and add external interface as a logical port to external_switch.
 	// This is a learning switch port with "unknown" address. The external
@@ -1119,12 +1041,10 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 			types.TopologyExternalID: gw.netInfo.TopologyType(),
 		}
 	}
-
 	if vlanID != nil && int(*vlanID) != 0 {
 		intVlanID := int(*vlanID)
 		externalLogicalSwitchPort.TagRequest = &intVlanID
 	}
-
 	// Also add the port to connect the external_switch to the router.
 	externalSwitchPortToRouter := prefix + types.EXTSwitchToGWRouterPrefix + gatewayRouter
 	externalLogicalSwitchPortToRouter := nbdb.LogicalSwitchPort{
@@ -1132,7 +1052,6 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 		Type: "router",
 		Options: map[string]string{
 			libovsdbops.RouterPort: externalRouterPort,
-
 			// This option will program OVN to start sending GARPs for all external IPS
 			// that the logical switch port has been configured to use. This is
 			// necessary for egress IP because if an egress IP is moved between two
@@ -1141,7 +1060,6 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 			// continue to be routed to the old node which hosted the egress IP before
 			// it was moved, and the connections will fail.
 			"nat-addresses": "router",
-
 			// Setting nat-addresses to router will send out GARPs for all externalIPs and LB VIPs
 			// hosted on the GR. Setting exclude-lb-vips-from-garp to true will make sure GARPs for
 			// LB VIPs are not sent, thereby preventing GARP overload.
@@ -1149,7 +1067,6 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 		},
 		Addresses: []string{macAddress},
 	}
-
 	if gw.netInfo.IsUserDefinedNetwork() {
 		externalLogicalSwitchPortToRouter.ExternalIDs = map[string]string{
 			types.NetworkExternalID:  gw.netInfo.GetNetworkName(),
@@ -1160,13 +1077,11 @@ func (gw *GatewayManager) addExternalSwitch(prefix, interfaceID, gatewayRouter, 
 	if gw.netInfo.IsUserDefinedNetwork() {
 		sw.ExternalIDs = util.GenerateExternalIDsForSwitchOrRouter(gw.netInfo)
 	}
-
 	err = libovsdbops.CreateOrUpdateLogicalSwitchPortsAndSwitch(gw.nbClient, &sw, &externalLogicalSwitchPort, &externalLogicalSwitchPortToRouter)
 	if err != nil {
 		return fmt.Errorf("failed to create logical switch ports %+v, %+v, and switch %s: %v",
 			externalLogicalSwitchPort, externalLogicalSwitchPortToRouter, externalSwitch, err)
 	}
-
 	return nil
 }
 
@@ -1178,13 +1093,11 @@ func deleteStaleMasqueradeResources(nbClient libovsdbclient.Client, routerName, 
 	var staleMasqueradeIPs config.MasqueradeIPsConfig
 	var nextHops []net.IP
 	logicalport := types.GWRouterToExtSwitchPrefix + routerName
-
 	// we first examine the kapi node to see if we can determine if there is a stale masquerade subnet
 	// if the masquerade subnet on the kapi node matches whats configured for this controller, it
 	// doesn't necessarily mean there is not still a stale masquerade config in nbdb because
 	// node could have already updated before this process runs.
 	// As a backup, if we don't find the positive match in kapi, we execute a negative lookup in NBDB
-
 	node, err := wf.GetNode(nodeName)
 	if err != nil {
 		if apierrors.IsNotFound(err) {
@@ -1196,7 +1109,6 @@ func deleteStaleMasqueradeResources(nbClient libovsdbclient.Client, routerName, 
 		}
 		return err
 	}
-
 	subnets, err := util.ParseNodeMasqueradeSubnet(node)
 	if err != nil {
 		if util.IsAnnotationNotSetError(err) {
@@ -1205,9 +1117,7 @@ func deleteStaleMasqueradeResources(nbClient libovsdbclient.Client, routerName, 
 		}
 		return err
 	}
-
 	var v4ConfiguredMasqueradeNet, v6ConfiguredMasqueradeNet *net.IPNet
-
 	for _, subnet := range subnets {
 		if utilnet.IsIPv6CIDR(subnet) {
 			v6ConfiguredMasqueradeNet = subnet
@@ -1217,7 +1127,6 @@ func deleteStaleMasqueradeResources(nbClient libovsdbclient.Client, routerName, 
 			return fmt.Errorf("invalid subnet for masquerade annotation: %s", subnet)
 		}
 	}
-
 	// Check for KAPI telling us there is a stale masquerade
 	if v4ConfiguredMasqueradeNet != nil && config.Gateway.V4MasqueradeSubnet != v4ConfiguredMasqueradeNet.String() {
 		if err := config.AllocateV4MasqueradeIPs(v4ConfiguredMasqueradeNet.IP, &staleMasqueradeIPs); err != nil {
@@ -1225,18 +1134,15 @@ func deleteStaleMasqueradeResources(nbClient libovsdbclient.Client, routerName, 
 		}
 		nextHops = append(nextHops, staleMasqueradeIPs.V4DummyNextHopMasqueradeIP)
 	}
-
 	if v6ConfiguredMasqueradeNet != nil && config.Gateway.V6MasqueradeSubnet != v6ConfiguredMasqueradeNet.String() {
 		if err := config.AllocateV6MasqueradeIPs(v6ConfiguredMasqueradeNet.IP, &staleMasqueradeIPs); err != nil {
 			return fmt.Errorf("unable to determine stale V6MasqueradeIPs: %s", err)
 		}
 		nextHops = append(nextHops, staleMasqueradeIPs.V6DummyNextHopMasqueradeIP)
 	}
-
 	if err := deleteStaleMasqueradeRouteAndMACBinding(nbClient, routerName, nextHops); err != nil {
 		return fmt.Errorf("failed to remove stale MAC binding and static route for logical port %s: %w", logicalport, err)
 	}
-
 	return nil
 }
 
@@ -1258,17 +1164,14 @@ func deleteStaleMasqueradeRouteAndMACBinding(nbClient libovsdbclient.Client, rou
 				}
 				return false
 			}
-
 			staleRoutes, err := libovsdbops.FindLogicalRouterStaticRoutesWithPredicate(nbClient, staticRoutePredicate)
 			if err != nil {
 				return fmt.Errorf("failed to search for stale masquerade routes: %w", err)
 			}
-
 			for _, staleRoute := range staleRoutes {
 				klog.Infof("Stale masquerade route found: %#v", *staleRoute)
 				// found stale routes, derive nexthop and flush the route and mac binding if it exists
 				staleNextHop := staleRoute.Nexthop
-
 				macBindingPredicate := func(item *nbdb.StaticMACBinding) bool {
 					return item.LogicalPort == logicalport && item.IP == staleNextHop &&
 						utilnet.IPFamilyOfString(item.IP) == utilnet.IPFamilyOfString(staleNextHop)
@@ -1283,7 +1186,6 @@ func deleteStaleMasqueradeRouteAndMACBinding(nbClient libovsdbclient.Client, rou
 		}
 		return nil
 	}
-
 	for _, nextHop := range nextHopIPs {
 		staticRoutePredicate := func(item *nbdb.LogicalRouterStaticRoute) bool {
 			if item.OutputPort != nil && *item.OutputPort == logicalport &&
@@ -1297,7 +1199,6 @@ func deleteStaleMasqueradeRouteAndMACBinding(nbClient libovsdbclient.Client, rou
 		if err := libovsdbops.DeleteLogicalRouterStaticRoutesWithPredicate(nbClient, routerName, staticRoutePredicate); err != nil {
 			return fmt.Errorf("failed to delete static route from gateway router %s: %v", routerName, err)
 		}
-
 		macBindingPredicate := func(item *nbdb.StaticMACBinding) bool {
 			return item.LogicalPort == logicalport && item.IP == nextHop.String() &&
 				utilnet.IPFamilyOfString(item.IP) == utilnet.IPFamilyOf(nextHop)
@@ -1313,9 +1214,7 @@ func deleteStaleMasqueradeRouteAndMACBinding(nbClient libovsdbclient.Client, rou
 func (gw *GatewayManager) Cleanup() error {
 	// Get the gateway router port's IP address (connected to join switch)
 	var nextHops []net.IP
-
 	gwRouterPortName := gw.getGWRouterPortName()
-
 	gwIPAddrs, err := libovsdbutil.GetLRPAddrs(gw.nbClient, gwRouterPortName)
 	if err != nil && !errors.Is(err, libovsdbclient.ErrNotFound) {
 		return fmt.Errorf(
@@ -1325,13 +1224,11 @@ func (gw *GatewayManager) Cleanup() error {
 			err,
 		)
 	}
-
 	for _, gwIPAddr := range gwIPAddrs {
 		nextHops = append(nextHops, gwIPAddr.IP)
 	}
 	gw.staticRouteCleanup(nextHops, nil)
 	gw.policyRouteCleanup(nextHops)
-
 	if gw.netInfo.TopologyType() == types.Layer2Topology && gw.transitRouterInfo != nil {
 		err = gw.deleteGWRouterPeerRouterPort()
 	} else {
@@ -1340,37 +1237,31 @@ func (gw *GatewayManager) Cleanup() error {
 	if err != nil {
 		return err
 	}
-
 	// Remove the static mac bindings of the gateway router
 	err = gateway.DeleteDummyGWMacBindings(gw.nbClient, gw.gwRouterName, gw.netInfo)
 	if err != nil {
 		return fmt.Errorf("failed to delete GR dummy mac bindings for node %s: %w", gw.nodeName, err)
 	}
-
 	// Remove the gateway router associated with nodeName
 	logicalRouter := nbdb.LogicalRouter{Name: gw.gwRouterName}
 	err = libovsdbops.DeleteLogicalRouter(gw.nbClient, &logicalRouter)
 	if err != nil && !errors.Is(err, libovsdbclient.ErrNotFound) {
 		return fmt.Errorf("failed to delete gateway router %s: %w", gw.gwRouterName, err)
 	}
-
 	// Remove external switch
 	err = libovsdbops.DeleteLogicalSwitch(gw.nbClient, gw.extSwitchName)
 	if err != nil && !errors.Is(err, libovsdbclient.ErrNotFound) {
 		return fmt.Errorf("failed to delete external switch %s: %w", gw.extSwitchName, err)
 	}
-
 	exGWexternalSwitch := types.EgressGWSwitchPrefix + gw.extSwitchName
 	err = libovsdbops.DeleteLogicalSwitch(gw.nbClient, exGWexternalSwitch)
 	if err != nil && !errors.Is(err, libovsdbclient.ErrNotFound) {
 		return fmt.Errorf("failed to delete external switch %s: %w", exGWexternalSwitch, err)
 	}
-
 	// This will cleanup the NodeSubnetPolicy in local and shared gateway modes. It will be a no-op for any other mode.
 	gw.delPbrAndNatRules(gw.nodeName)
 	return nil
 }
-
 func (gw *GatewayManager) delPbrAndNatRules(nodeName string) {
 	// delete the dnat_and_snat entry that we added for the management port IP
 	// Note: we don't need to delete any MAC bindings that are dynamically learned from OVN SB DB
@@ -1384,11 +1275,9 @@ func (gw *GatewayManager) delPbrAndNatRules(nodeName string) {
 	if err != nil && !errors.Is(err, libovsdbclient.ErrNotFound) {
 		klog.Errorf("Failed to delete the dnat_and_snat associated with the management port %s: %v", mgmtPortName, err)
 	}
-
 	// delete all logical router policies on ovn_cluster_router
 	gw.removeLRPolicies(nodeName)
 }
-
 func (gw *GatewayManager) staticRouteCleanup(nextHops []net.IP, ipPrefix *net.IPNet) {
 	if len(nextHops) == 0 {
 		return // if we do not have next hops, we do not have any routes to cleanup
@@ -1451,13 +1340,11 @@ func (gw *GatewayManager) policyRouteCleanup(nextHops []net.IP) {
 // Specify priorities to only delete specific types
 func (gw *GatewayManager) removeLRPolicies(nodeName string) {
 	priorities := []string{types.NodeSubnetPolicyPriority}
-
 	intPriorities := sets.Set[int]{}
 	for _, priority := range priorities {
 		intPriority, _ := strconv.Atoi(priority)
 		intPriorities.Insert(intPriority)
 	}
-
 	managedNetworkName := gw.netInfo.GetNetworkName()
 	p := func(item *nbdb.LogicalRouterPolicy) bool {
 		networkName, isUserDefinedNetwork := item.ExternalIDs[types.NetworkExternalID]
@@ -1474,7 +1361,6 @@ func (gw *GatewayManager) removeLRPolicies(nodeName string) {
 		klog.Errorf("Error deleting policies for network %q with priorities %v associated with the node %s: %v", gw.netInfo.GetNetworkName(), priorities, nodeName, err)
 	}
 }
-
 func (gw *GatewayManager) containsJoinIP(ip net.IP) bool {
 	ipNet := &net.IPNet{
 		IP:   ip,
@@ -1482,7 +1368,6 @@ func (gw *GatewayManager) containsJoinIP(ip net.IP) bool {
 	}
 	return util.IsContainedInAnyCIDR(ipNet, gw.netInfo.JoinSubnets()...)
 }
-
 func (gw *GatewayManager) isRoutingAdvertised(node string) bool {
 	return util.IsPodNetworkAdvertisedAtNode(gw.netInfo, node)
 }
@@ -1501,9 +1386,7 @@ func (gw *GatewayManager) SyncGateway(
 	if gwConfig.hostSubnets == nil {
 		return nil
 	}
-
 	enableGatewayMTU := util.ParseNodeGatewayMTUSupport(node)
-
 	err := gw.gatewayInit(
 		node.Name,
 		gwConfig,
@@ -1512,7 +1395,6 @@ func (gw *GatewayManager) SyncGateway(
 	if err != nil {
 		return fmt.Errorf("failed to init gateway for network %q: %v", gw.netInfo.GetNetworkName(), err)
 	}
-
 	routerName := gw.clusterRouterName
 	if gw.clusterRouterName == "" {
 		routerName = gw.gwRouterName
@@ -1541,17 +1423,14 @@ func (gw *GatewayManager) SyncGateway(
 			}
 		}
 	}
-
 	return nil
 }
-
 func physNetName(netInfo util.NetInfo) string {
 	if netInfo.IsDefault() || netInfo.IsPrimaryNetwork() {
 		return types.PhysicalNetworkName
 	}
 	return netInfo.GetNetworkName()
 }
-
 func (gw *GatewayManager) setTransitRouterInfo(nodeName string) error {
 	node, err := gw.watchFactory.GetNode(nodeName)
 	if err != nil {
@@ -1578,7 +1457,6 @@ func (gw *GatewayManager) oldLayer2TopoCleanup() error {
 		// cleanup not needed, old port does not exist
 		return nil
 	}
-
 	// 1. Delete old port from the switch
 	if err := gw.deleteGWRouterPeerSwitchPort(); err != nil {
 		return fmt.Errorf("failed to delete peer switch port %s: %v", gw.getGWRouterPeerSwitchPortName(), err)
@@ -1588,7 +1466,6 @@ func (gw *GatewayManager) oldLayer2TopoCleanup() error {
 	if err != nil {
 		return fmt.Errorf("failed to delete GR dummy mac bindings for node %s: %w", gw.nodeName, err)
 	}
-
 	// 3. Delete stale GR, this will remove stale ports, NATs, routes and routing policies
 	if err := libovsdbops.DeleteLogicalRouter(gw.nbClient, &nbdb.LogicalRouter{Name: gw.gwRouterName}); err != nil {
 		return fmt.Errorf("failed to delete GR port %s: %v", gwRouterPort.Name, err)
