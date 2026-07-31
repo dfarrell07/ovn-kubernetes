@@ -14,6 +14,10 @@ function gocmd {
 
 cd "${OVN_KUBE_ROOT}"
 
+export KUBE_FEATURE_WatchListClient=false
+export KUBE_FEATURE_InOrderInformers=false
+export KUBE_FEATURE_InOrderInformersBatchProcess=false
+
 PKGS=$(gocmd list -mod vendor -f '{{if len .TestGoFiles}} {{.ImportPath}} {{end}}' ${PKGS:-./cmd/... ./pkg/... ./hybrid-overlay/...} | xargs)
 
 if [[ "$1" == "focus" && "$2" != "" ]]; then
