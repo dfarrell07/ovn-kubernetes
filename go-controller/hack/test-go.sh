@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+export KUBE_FEATURE_InOrderInformers=false
+export KUBE_FEATURE_WatchListClient=false
 set -e
 
 source "$(dirname "${BASH_SOURCE}")/init.sh"
