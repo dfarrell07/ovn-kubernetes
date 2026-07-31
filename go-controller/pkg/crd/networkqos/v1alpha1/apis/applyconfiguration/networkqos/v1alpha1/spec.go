@@ -18,8 +18,9 @@ limitations under the License.
 package v1alpha1
 
 import (
-	types "github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/types"
 	v1 "k8s.io/client-go/applyconfigurations/meta/v1"
+
+	types "github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/types"
 )
 
 // SpecApplyConfiguration represents a declarative configuration of the Spec type for use

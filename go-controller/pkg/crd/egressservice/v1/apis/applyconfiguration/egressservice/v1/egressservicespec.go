@@ -18,8 +18,9 @@ limitations under the License.
 package v1
 
 import (
-	egressservicev1 "github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/egressservice/v1"
 	metav1 "k8s.io/client-go/applyconfigurations/meta/v1"
+
+	egressservicev1 "github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/egressservice/v1"
 )
 
 // EgressServiceSpecApplyConfiguration represents a declarative configuration of the EgressServiceSpec type for use
