@@ -16,7 +16,7 @@ require (
 	k8s.io/client-go v0.35.3
 	k8s.io/klog v1.0.0
 	k8s.io/kubernetes v1.35.3
-	k8s.io/pod-security-admission v0.33.3
+	k8s.io/pod-security-admission v0.35.3
 	k8s.io/utils v0.0.0-20260707023825-cf1189d6abe3
 )
 
@@ -151,7 +151,7 @@ require (
 	gotest.tools/v3 v3.5.0 // indirect
 	k8s.io/apiextensions-apiserver v0.35.3 // indirect
 	k8s.io/apiserver v0.35.3 // indirect
-	k8s.io/cloud-provider v0.33.3 // indirect
+	k8s.io/cloud-provider v0.35.3 // indirect
 	k8s.io/component-base v0.35.3 // indirect
 	k8s.io/component-helpers v0.35.3 // indirect
 	k8s.io/controller-manager v0.35.3 // indirect
@@ -179,7 +179,7 @@ require (
 	google.golang.org/grpc v1.80.0
 	gopkg.in/yaml.v2 v2.4.0
 	k8s.io/klog/v2 v2.140.0
-	k8s.io/kubectl v0.33.3
+	k8s.io/kubectl v0.35.3
 	kubevirt.io/api v1.4.0
 	sigs.k8s.io/controller-runtime v0.23.3
 )
