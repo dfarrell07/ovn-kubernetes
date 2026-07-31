@@ -1317,8 +1317,8 @@ k8s.io/kube-openapi/pkg/schemaconv
 k8s.io/kube-openapi/pkg/spec3
 k8s.io/kube-openapi/pkg/util/proto
 k8s.io/kube-openapi/pkg/validation/spec
-# k8s.io/kubelet v0.22.8
-## explicit; go 1.16
+# k8s.io/kubelet v0.34.1
+## explicit; go 1.24.0
 k8s.io/kubelet/pkg/apis/podresources/v1
 # k8s.io/kubernetes v1.34.1
 ## explicit; go 1.24.0
