@@ -18,6 +18,7 @@ linters:
       disable:
         - fieldalignment
         - shadow
+        - inline
       enable-all: true
     importas:
       alias:
