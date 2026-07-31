@@ -104,7 +104,7 @@ func NewNodeAdmissionWebhook(enableInterconnect, enableHybridOverlay bool, extra
 	}
 }
 
-var _ admission.CustomValidator = &NodeAdmission{}
+var _ admission.CustomValidator = &NodeAdmission{} //nolint:staticcheck
 
 func (p NodeAdmission) ValidateCreate(_ context.Context, _ runtime.Object) (warnings admission.Warnings, err error) {
 	// Ignore creation, the webhook is configured to only handle nodes/status updates
