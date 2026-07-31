@@ -1,16 +1,31 @@
+version: "2"
+
 issues:
   exclude-dirs:
     - vendor
     - pkg/crd
 
+formatters:
+  enable:
+    - gci
+    - gofmt
+  settings:
+    gci:
+      custom-order: true
+      sections:
+        - standard
+        - default
+        - prefix(k8s.io,sigs.k8s.io)
+        - prefix(github.com/ovn-org)
+        - prefix(github.com/ovn-kubernetes)
+        - localmodule
+        - dot
+
 linters:
   disable-all: true
   enable:
     - errcheck
-    - gci
     - ginkgolinter
-    - gofmt
-    - gosimple
     - govet
     - importas
     - ineffassign
@@ -19,24 +34,9 @@ linters:
     - staticcheck
     - testifylint
     - thelper
-    - typecheck
     - unused
 
 linters-settings:
-  gci:
-    # default ordering except:
-    # - prefix sections ordered as stated
-    # - dot section at the very end
-    custom-order: true
-    sections:
-      - standard
-      - default
-      - prefix(k8s.io,sigs.k8s.io)
-      - prefix(github.com/ovn-org)
-      - prefix(github.com/ovn-kubernetes)
-      - localmodule
-      - dot
-
   govet:
     enable-all: true
     disable:
@@ -67,7 +67,6 @@ linters-settings:
 
   revive:
     rules:
-      # TODO: enable recommended (default) revive rules
       - name: duplicated-imports
       - name: error-naming
       - name: unused-parameter

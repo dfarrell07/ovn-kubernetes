@@ -61,9 +61,9 @@ jobs:
     - name: Verify
       uses: golangci/golangci-lint-action@v6
       with:
-        version: v1.64.8
+        version: v2.12.2
         working-directory: go-controller
-        args: --modules-download-mode=vendor --timeout=15m0s --verbose
+        args: --timeout=15m0s --verbose
 
   build-base:
     name: Build-base
