@@ -92,7 +92,7 @@ func (oc *DefaultNetworkController) recordPodEvent(reason string, addErr error, 
 			pod.Namespace, pod.Name, err)
 	} else {
 		klog.V(5).Infof("Posting a %s event for Pod %s/%s", corev1.EventTypeWarning, pod.Namespace, pod.Name)
-		oc.recorder.Eventf(podRef, corev1.EventTypeWarning, reason, addErr.Error())
+		oc.recorder.Eventf(podRef, corev1.EventTypeWarning, reason, "%s", addErr.Error())
 	}
 }
 
@@ -102,7 +102,7 @@ func (oc *DefaultNetworkController) recordNodeEvent(reason string, addErr error,
 		klog.Errorf("Couldn't get a reference to node %s to post an event: '%v'", node.Name, err)
 	} else {
 		klog.V(5).Infof("Posting a %s event for node %s", corev1.EventTypeWarning, node.Name)
-		oc.recorder.Eventf(nodeRef, corev1.EventTypeWarning, reason, addErr.Error())
+		oc.recorder.Eventf(nodeRef, corev1.EventTypeWarning, reason, "%s", addErr.Error())
 	}
 }
 

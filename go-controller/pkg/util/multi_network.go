@@ -15,7 +15,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	nettypes "github.com/k8snetworkplumbingwg/network-attachment-definition-client/pkg/apis/k8s.cni.cncf.io/v1"
-	"golang.org/x/exp/maps"
+	"maps"
 
 	corev1 "k8s.io/api/core/v1"
 	k8sapitypes "k8s.io/apimachinery/pkg/types"
