@@ -18,9 +18,10 @@ limitations under the License.
 package v1
 
 import (
+	metav1 "k8s.io/client-go/applyconfigurations/meta/v1"
+
 	routeadvertisementsv1 "github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/routeadvertisements/v1"
 	types "github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/types"
-	metav1 "k8s.io/client-go/applyconfigurations/meta/v1"
 )
 
 // RouteAdvertisementsSpecApplyConfiguration represents a declarative configuration of the RouteAdvertisementsSpec type for use
