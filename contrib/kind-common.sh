@@ -70,7 +70,7 @@ set_common_default_params() {
   KIND_CREATE=${KIND_CREATE:-true}
   KIND_IMAGE=${KIND_IMAGE:-kindest/node}
   KIND_CLUSTER_NAME=${KIND_CLUSTER_NAME:-ovn}
-  K8S_VERSION=${K8S_VERSION:-v1.36.2}
+  K8S_VERSION=${K8S_VERSION:-v1.36.1}
   KIND_SETTLE_DURATION=${KIND_SETTLE_DURATION:-30}
   KIND_CONFIG=${KIND_CONFIG:-${DIR}/kind.yaml.j2}
   KIND_LOCAL_REGISTRY=${KIND_LOCAL_REGISTRY:-false}
@@ -896,7 +896,7 @@ install_metallb() {
   cd metallb
   git checkout $metallb_version
 
-  # kindest/node image v1.32+ that we use is only compatible with kind v0.27+
+  # kindest/node image v1.36+ requires kind v0.32+ (kubeadm v1beta4 config)
   # when using 'kind load' command however metallb builds and uses older
   # incompatible kind version patch it so that it uses our own kind install
   # instead of their build
