@@ -1,9 +1,8 @@
 package ops
 
 import (
-	"hash/fnv"
-
 	"context"
+	"hash/fnv"
 
 	libovsdbclient "github.com/ovn-kubernetes/libovsdb/client"
 	"github.com/ovn-kubernetes/libovsdb/model"
