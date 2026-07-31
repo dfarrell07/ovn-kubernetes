@@ -243,7 +243,7 @@ github.com/gorilla/mux
 # github.com/gorilla/websocket v1.5.4-0.20250319132907-e064f32e3674
 ## explicit; go 1.20
 github.com/gorilla/websocket
-# github.com/josharian/native v1.0.0
+# github.com/josharian/native v1.1.0
 ## explicit; go 1.13
 github.com/josharian/native
 # github.com/json-iterator/go v1.1.12
@@ -327,8 +327,8 @@ github.com/mdlayher/ndp
 github.com/mdlayher/netlink
 github.com/mdlayher/netlink/nlenc
 github.com/mdlayher/netlink/nltest
-# github.com/mdlayher/packet v1.0.0
-## explicit; go 1.17
+# github.com/mdlayher/packet v1.1.2
+## explicit; go 1.20
 github.com/mdlayher/packet
 # github.com/mdlayher/socket v0.6.1
 ## explicit; go 1.25.0
