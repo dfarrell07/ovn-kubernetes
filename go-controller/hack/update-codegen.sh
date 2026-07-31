@@ -43,7 +43,6 @@ get_crd_version() {
 deepcopy-gen \
   --go-header-file hack/boilerplate.go.txt \
   --output-file zz_generated.deepcopy.go \
-  --bounding-dirs github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/types \
   github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/types
 
 for crd in ${crds}; do
@@ -57,7 +56,6 @@ for crd in ${crds}; do
   deepcopy-gen \
     --go-header-file hack/boilerplate.go.txt \
     --output-file zz_generated.deepcopy.go \
-    --bounding-dirs github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd \
     github.com/ovn-org/ovn-kubernetes/go-controller/pkg/crd/$crd/${api_version} \
     "$@"
 
