@@ -54,7 +54,6 @@ import (
 	"k8s.io/client-go/tools/cache"
 	"k8s.io/klog/v2"
 	anpapi "sigs.k8s.io/network-policy-api/apis/v1alpha1"
-	anpscheme "sigs.k8s.io/network-policy-api/pkg/client/clientset/versioned/scheme"
 	anpinformerfactory "sigs.k8s.io/network-policy-api/pkg/client/informers/externalversions"
 	anpinformer "sigs.k8s.io/network-policy-api/pkg/client/informers/externalversions/apis/v1alpha1"
 
@@ -317,10 +316,6 @@ func NewOVNKubeControllerWatchFactory(ovnClientset *util.OVNKubeControllerClient
 		networkQoSFactory:    networkqosinformerfactory.NewSharedInformerFactory(ovnClientset.NetworkQoSClient, resyncInterval),
 		informers:            make(map[reflect.Type]*informer),
 		stopChan:             make(chan struct{}),
-	}
-
-	if err := anpapi.AddToScheme(anpscheme.Scheme); err != nil {
-		return nil, err
 	}
 
 	if err := egressipapi.AddToScheme(egressipscheme.Scheme); err != nil {
