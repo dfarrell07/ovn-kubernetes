@@ -102,7 +102,8 @@ var _ = Describe("Unidling Controller", func() {
 		// Controller_Event is deleted
 		Eventually(
 			func() int {
-				ctx, _ := context.WithTimeout(context.Background(), config.Default.OVSDBTxnTimeout)
+				ctx, cancel := context.WithTimeout(context.Background(), config.Default.OVSDBTxnTimeout)
+				defer cancel()
 				var events []sbdb.ControllerEvent
 				err = sbClient.List(ctx, &events)
 				Expect(err).NotTo(HaveOccurred())
