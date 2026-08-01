@@ -1,0 +1,22 @@
+{
+  "step": "step3-crd-validation",
+  "verdict": "PASS",
+  "failCount": 0,
+  "summary": "All 13 CRDs IDENTICAL to base branch, no validation changes",
+  "details": [
+    "13 CRDs checked, all unchanged vs base",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_adminpolicybasedexternalroutes.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_clusternetworkconnects.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_clusteruserdefinednetworks.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_egressfirewalls.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_egressips.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_egressqoses.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_egressservices.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_networkqoses.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_routeadvertisements.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_uplinks.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_uplinkstates.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_userdefinednetworks.yaml IDENTICAL",
+    "helm/ovn-kubernetes/crds/k8s.ovn.org_vteps.yaml IDENTICAL"
+  ]
+}
